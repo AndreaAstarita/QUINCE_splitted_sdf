@@ -131,7 +131,8 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 var searchResultCount = itemSearchObj.runPaged().count;
                 log.debug("itemSearchObj result count", searchResultCount);
                 if (searchResultCount === 0) {
-                    alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine'); return false
+                    alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine');
+                    return false
                 } else {
                     return true
                 }

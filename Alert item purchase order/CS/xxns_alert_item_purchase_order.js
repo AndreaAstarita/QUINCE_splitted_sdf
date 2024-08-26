@@ -130,10 +130,11 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 });
                 var searchResultCount = itemSearchObj.runPaged().count;
                 log.debug("itemSearchObj result count", searchResultCount);
-                itemSearchObj.run().each(function (result) {
-                    // .run().each has a limit of 4,000 results
-                    return true;
-                });
+                if (searchResultCount === 0) {
+                    alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine'); return false
+                } else {
+                    return true
+                }
             }
             return true
         }

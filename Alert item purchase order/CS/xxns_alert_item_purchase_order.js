@@ -110,13 +110,13 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 var vendor = currentRecord.getValue({
                     fieldId: 'entity'
                 })
-                log.debug("vendor", vendor)
+                //log.debug("vendor", vendor)
                 var item = currentRecord.getCurrentSublistValue({
                     sublistId: 'item',
                     fieldId: 'item',
                     ignoreFieldChange: true
                 });
-                log.debug("item", item)
+                //log.debug("item", item)
                 var itemSearchObj = search.create({
                     type: "item",
                     filters:

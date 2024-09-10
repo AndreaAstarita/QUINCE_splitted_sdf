@@ -86,8 +86,43 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
          *
          * @since 2015.2
          */
-        function validateField(scriptContext) {
-            // log.debug("validateField")
+        function validateField(context) {
+            var currentRecord = context.currentRecord;
+            var fieldName = context.fieldId;
+
+            if (fieldName === 'entity') {
+                var vendor = currentRecord.getValue({
+                    fieldId: 'entity'
+                });
+
+                var vendorSearchObj = search.create({
+                    type: "vendor",
+                    filters: [
+                        ["internalid", "anyof", vendor]
+                    ],
+                    columns: [
+                        "custentity_xxns_classificazionevendor"
+                    ]
+                });
+
+                var vendorSearchResult = vendorSearchObj.run().getRange({
+                    start: 0,
+                    end: 1
+                });
+
+                if (vendorSearchResult.length > 0) {
+                    var classification = vendorSearchResult[0].getValue({
+                        name: "custentity_xxns_classificazionevendor"
+                    });
+                    log.debug("classification", classification);
+                }
+
+                if (classification === '1' || classification === '') {
+                    alert('Vai in anagrafica del vendor e classificalo');
+                    return false;
+                }
+            }
+            return true;
         }
 
         /**
@@ -104,59 +139,53 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
         function validateLine(scriptContext) {
             var currentRecord = scriptContext.currentRecord;
             var sublistName = scriptContext.sublistId;
-            var isNewRecord = !currentRecord.id;
-            log.debug("isNewRecord", isNewRecord);
 
-            if (isNewRecord === true) {
-                if (sublistName == 'item') {
-                    var vendor = currentRecord.getValue({
-                        fieldId: 'entity'
-                    });
-                    // log.debug("vendor", vendor);
-                    var item = currentRecord.getCurrentSublistValue({
-                        sublistId: 'item',
-                        fieldId: 'item',
-                        ignoreFieldChange: true
-                    });
-                    // log.debug("item", item);
-                    var itemSearchObj = search.create({
-                        type: "item",
-                        filters: [
-                            ["internalid", "anyof", item],
-                            "AND",
-                            ["vendor.internalid", "anyof", vendor]
-                        ],
-                        columns: []
-                    });
-                    var searchResultCount = itemSearchObj.runPaged().count;
-                    log.debug("itemSearchObj result count", searchResultCount);
-                    var vendorSearchObj = search.create({
-                        type: "vendor",
-                        filters: [
-                            ["internalid", "anyof", vendor]
-                        ],
-                        columns: [
-                            "custentity_xxns_classificazionevendor"
-                        ]
-                    });
-                    var vendorSearchResult = vendorSearchObj.run().getRange({
-                        start: 0,
-                        end: 1
-                    });
+            if (sublistName == 'item') {
+                var vendor = currentRecord.getValue({
+                    fieldId: 'entity'
+                });
+                // log.debug("vendor", vendor);
+                var item = currentRecord.getCurrentSublistValue({
+                    sublistId: 'item',
+                    fieldId: 'item',
+                    ignoreFieldChange: true
+                });
+                // log.debug("item", item);
+                var itemSearchObj = search.create({
+                    type: "item",
+                    filters: [
+                        ["internalid", "anyof", item],
+                        "AND",
+                        ["vendor.internalid", "anyof", vendor]
+                    ],
+                    columns: []
+                });
+                var searchResultCount = itemSearchObj.runPaged().count;
+                log.debug("itemSearchObj result count", searchResultCount);
 
-                    if (vendorSearchResult.length > 0) {
-                        var classification = vendorSearchResult[0].getValue({
-                            name: "custentity_xxns_classificazionevendor"
-                        });
-                        log.debug("classification", classification);
-                    }
-                    if (searchResultCount === 0 && classification === '2') {
-                        alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine');
-                    }
-                    if (classification === '1' || classification === '') {
-                        alert('Vai in anagrafica del vendor e classificalo');
-                        return false;
-                    }
+                var vendorSearchObj = search.create({
+                    type: "vendor",
+                    filters: [
+                        ["internalid", "anyof", vendor]
+                    ],
+                    columns: [
+                        "custentity_xxns_classificazionevendor"
+                    ]
+                });
+                var vendorSearchResult = vendorSearchObj.run().getRange({
+                    start: 0,
+                    end: 1
+                });
+
+                if (vendorSearchResult.length > 0) {
+                    var classification = vendorSearchResult[0].getValue({
+                        name: "custentity_xxns_classificazionevendor"
+                    });
+                    log.debug("classification", classification);
+                }
+
+                if (searchResultCount === 0 && classification === '2') {
+                    alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine');
                 }
             }
             return true;
@@ -198,67 +227,39 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
          * @since 2015.2
          */
         function saveRecord(scriptContext) {
-            // var currentRecord = scriptContext.currentRecord;
-            // var isNewRecord = !currentRecord.id;
-            // log.debug("isNewRecord", isNewRecord);
+            var currentRecord = scriptContext.currentRecord;
 
-            // if (isNewRecord === true) {
-            //     var lineCount = currentRecord.getLineCount({ sublistId: item });
+            var vendor = currentRecord.getValue({
+                fieldId: 'entity'
+            });
 
-            //     for (var i = 0; i < lineCount; i++) {
-            //         var vendor = currentRecord.getValue({
-            //             fieldId: 'entity'
-            //         });
-            //         var item = currentRecord.getSublistValue({
-            //             sublistId: sublistName,
-            //             fieldId: 'item',
-            //             line: i
-            //         });
+            var vendorSearchObj = search.create({
+                type: "vendor",
+                filters: [
+                    ["internalid", "anyof", vendor]
+                ],
+                columns: [
+                    "custentity_xxns_classificazionevendor"
+                ]
+            });
 
-            //         var itemSearchObj = search.create({
-            //             type: "item",
-            //             filters: [
-            //                 ["internalid", "anyof", item],
-            //                 "AND",
-            //                 ["vendor.internalid", "anyof", vendor]
-            //             ],
-            //             columns: []
-            //         });
-            //         var searchResultCount = itemSearchObj.runPaged().count;
-            //         log.debug("itemSearchObj result count", searchResultCount);
+            var vendorSearchResult = vendorSearchObj.run().getRange({
+                start: 0,
+                end: 1
+            });
 
-            //         var vendorSearchObj = search.create({
-            //             type: "vendor",
-            //             filters: [
-            //                 ["internalid", "anyof", vendor]
-            //             ],
-            //             columns: [
-            //                 "custentity_xxns_classificazionevendor"
-            //             ]
-            //         });
-            //         var vendorSearchResult = vendorSearchObj.run().getRange({
-            //             start: 0,
-            //             end: 1
-            //         });
+            if (vendorSearchResult.length > 0) {
+                var classification = vendorSearchResult[0].getValue({
+                    name: "custentity_xxns_classificazionevendor"
+                });
+                log.debug("classification", classification);
+            }
 
-            //         if (vendorSearchResult.length > 0) {
-            //             var classification = vendorSearchResult[0].getValue({
-            //                 name: "custentity_xxns_classificazionevendor"
-            //             });
-            //             log.debug("classification", classification);
-            //         }
-
-            //         if (searchResultCount === 0 && classification === '2') {
-            //             alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine');
-            //             return false;
-            //         }
-            //         if (classification === '1' || classification === '') {
-            //             alert('Vai in anagrafica del vendor e classificalo');
-            //             return false;
-            //         }
-            //     }
-            // }
-            // return true;
+            if (classification === '1' || classification === '') {
+                alert('Vai in anagrafica del vendor e classificalo');
+                return false;
+            }
+            return true;
         }
 
         return {
@@ -267,10 +268,10 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
             // postSourcing: postSourcing,
             // sublistChanged: sublistChanged,
             // lineInit: lineInit,
-            // validateField: validateField,
-            validateLine: validateLine
+            validateField: validateField,
+            validateLine: validateLine,
             // validateInsert: validateInsert,
             // validateDelete: validateDelete,
-            // saveRecord: saveRecord
+            saveRecord: saveRecord
         };
     });

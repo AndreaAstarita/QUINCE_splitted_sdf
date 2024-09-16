@@ -90,6 +90,11 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
             var currentRecord = context.currentRecord;
             var fieldName = context.fieldId;
 
+            // var subsidiary = currentRecord.getValue({
+            //     name: "subsidiary"
+            // });
+            // log.debug("subsidiary", subsidiary);
+
             if (fieldName === 'entity') {
                 var vendor = currentRecord.getValue({
                     fieldId: 'entity'
@@ -98,7 +103,9 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 var vendorSearchObj = search.create({
                     type: "vendor",
                     filters: [
-                        ["internalid", "anyof", vendor]
+                        ["internalid", "anyof", vendor],
+                        'AND',
+                        ["country", "anyof", "IT"]
                     ],
                     columns: [
                         "custentity_xxns_classificazionevendor"
@@ -117,8 +124,12 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                     log.debug("classification", classification);
                 }
 
-                if (classification === '1' || classification === '') {
+                if (classification === '') {
                     alert('Vai in anagrafica del vendor e classificalo');
+                    return false;
+                }
+                else if (classification === '1') {
+                    alert('Il vendor inserito non è qualificato');
                     return false;
                 }
             }
@@ -166,7 +177,9 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 var vendorSearchObj = search.create({
                     type: "vendor",
                     filters: [
-                        ["internalid", "anyof", vendor]
+                        ["internalid", "anyof", vendor],
+                        'AND',
+                        ["country", "anyof", "IT"]
                     ],
                     columns: [
                         "custentity_xxns_classificazionevendor"
@@ -236,7 +249,9 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
             var vendorSearchObj = search.create({
                 type: "vendor",
                 filters: [
-                    ["internalid", "anyof", vendor]
+                    ["internalid", "anyof", vendor],
+                    'AND',
+                    ["country", "anyof", "IT"]
                 ],
                 columns: [
                     "custentity_xxns_classificazionevendor"
@@ -255,8 +270,11 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 log.debug("classification", classification);
             }
 
-            if (classification === '1' || classification === '') {
+            if (classification === '') {
                 alert('Vai in anagrafica del vendor e classificalo');
+                return false;
+            } else if (classification === '1') {
+                alert('Il vendor inserito non è qualificato');
                 return false;
             }
             return true;

@@ -90,11 +90,6 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
             var currentRecord = context.currentRecord;
             var fieldName = context.fieldId;
 
-            // var subsidiary = currentRecord.getValue({
-            //     name: "subsidiary"
-            // });
-            // log.debug("subsidiary", subsidiary);
-
             if (fieldName === 'entity') {
                 var vendor = currentRecord.getValue({
                     fieldId: 'entity'
@@ -105,7 +100,7 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                     filters: [
                         ["internalid", "anyof", vendor],
                         'AND',
-                        ["country", "anyof", "IT"]
+                        ["msesubsidiary.namesel", "anyof", "9"]
                     ],
                     columns: [
                         "custentity_xxns_classificazionevendor"
@@ -167,7 +162,9 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                     filters: [
                         ["internalid", "anyof", item],
                         "AND",
-                        ["vendor.internalid", "anyof", vendor]
+                        ["vendor.internalid", "anyof", vendor],
+                        "AND",
+                        ["subsidiary", "anyof", "9"]
                     ],
                     columns: []
                 });
@@ -179,7 +176,7 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                     filters: [
                         ["internalid", "anyof", vendor],
                         'AND',
-                        ["country", "anyof", "IT"]
+                        ["msesubsidiary.namesel", "anyof", "9"]
                     ],
                     columns: [
                         "custentity_xxns_classificazionevendor"
@@ -251,7 +248,7 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                 filters: [
                     ["internalid", "anyof", vendor],
                     'AND',
-                    ["country", "anyof", "IT"]
+                    ["msesubsidiary.namesel", "anyof", "9"]
                 ],
                 columns: [
                     "custentity_xxns_classificazionevendor"

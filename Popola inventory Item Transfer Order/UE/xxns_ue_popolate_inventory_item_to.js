@@ -33,9 +33,10 @@ define([
 
         //funzione che aggiunge i bottoni
         function addButtons(form) {
+            form.clientScriptModulePath = "./xxns_cs_popolate_inventory_item_to.js";
             form.addButton({
                 id: "custpage_popolate_inventory_item",
-                label: "Popola Inventory Item",
+                label: "Popola Inventory Detail",
                 functionName: "popolate_ineventory_item()",
             });
             log.debug("Button Added");

@@ -49,18 +49,14 @@ define(['N/log', 'N/record', 'N/recordContext', 'N/search', "N/task", "N/runtime
 
         const post = (requestBody) => {
             log.debug("requestBody", requestBody);
-            var case_popolate_ineventory_item = requestBody.case
-            log.debug("case_popolate_ineventory_item", case_popolate_ineventory_item)
-            if (case_popolate_ineventory_item == 'popolate_ineventory_item') {
                 var mrTask = task.create({
                     taskType: task.TaskType.MAP_REDUCE,
-                    scriptId: "customscript_xxns_mr_delete_sec_modify",
-                    deploymentId: "customdeploy_xxns_mr_delete_sec_modify"
+                    scriptId: "customscript_xxns_mr_popolate_inven_item",
+                    deploymentId: "customdeploy_xxns_mr_popolate_inven_item"
                 });
 
                 var mrTaskId = mrTask.submit();
                 log.debug("mrTaskId", mrTaskId);
-            }
         }
 
         return { get, put, post }

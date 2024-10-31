@@ -18,11 +18,11 @@ define(['N/currentRecord', 'N/https', 'N/log', 'N/record', 'N/search', 'N/ui/mes
         function popolate_ineventory_item() {
             try {
                 log.debug("1)popolate_ineventory_item");
-
-                var scriptId = "customscript_xxns_rl_import_journal_mod";
-                var deploymentId = "customdeploy_xxns_rl_import_journal_mod";
+                var scriptId = "customscriptxxns_rl_popolate_inven_item";
+                var deploymentId = "customdeployxxns_rl_popolate_inven_item";
                 // var rec = currentRecord.get();
                 // var internal_id = rec.id
+                var params;
                 // var params = { "internal_id": internal_id }
                 var response = backgroundProcess(scriptId, deploymentId, params);
             } catch (e) { log.debug(e.title, e.message) }
@@ -152,7 +152,7 @@ define(['N/currentRecord', 'N/https', 'N/log', 'N/record', 'N/search', 'N/ui/mes
          *
          * @since 2015.2
          */
-        function saveRecord(scriptContext) {}
+        function saveRecord(scriptContext) { }
 
         function backgroundProcess(restletScriptId, restletDeploymentId, requestBody) {
             try {

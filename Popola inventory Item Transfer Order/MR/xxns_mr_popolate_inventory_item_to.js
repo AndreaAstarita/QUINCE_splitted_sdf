@@ -53,7 +53,7 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
 
         //per goni linea d'ordine e linea di fattura associata, estraiamo tutti i dati necessari
         const map = (mapContext) => {
-            // try {
+            try {
             var rec = JSON.parse(mapContext.value);
             log.debug("rec", rec);
 
@@ -108,7 +108,7 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
 
             var line_select = rectransferorder.selectLine({
                 sublistId: 'item',
-                line: line_id
+                line: line_id - 1
             });
             log.debug("line_id", line_id)
             log.debug("line_select", line_select)
@@ -132,13 +132,13 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
             inventoryDetailSubrecord.setCurrentSublistValue({
                 sublistId: 'inventoryassignment',
                 fieldId: 'issueinventorynumber',
-                value: '55566987'
+                value: 211
             });
 
             inventoryDetailSubrecord.setCurrentSublistValue({
                 sublistId: 'inventoryassignment',
                 fieldId: 'quantity',
-                value: '1'
+                value: 1
             });
 
             inventoryDetailSubrecord.commitLine({
@@ -206,9 +206,9 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
             });
 
             log.debug("Transfer Order updated: ", idtransferorder);
-            // } catch (e) {
-            //     log.debug(e.title, e.message);
-            // }
+            } catch (e) {
+                log.debug(e.title, e.message);
+            }
         };
 
 

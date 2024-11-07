@@ -48,15 +48,21 @@ define(['N/log', 'N/record', 'N/recordContext', 'N/search', "N/task", "N/runtime
          */
 
         const post = (requestBody) => {
-            log.debug("requestBody", requestBody);
-                var mrTask = task.create({
-                    taskType: task.TaskType.MAP_REDUCE,
-                    scriptId: "customscript_xxns_mr_popolate_inven_item",
-                    deploymentId: "customdeploy_xxns_mr_popolate_inven_item"
-                });
+            log.debug("requestBody", requestBody)
+            var internal_id = { "internal_id": requestBody["internal_id"] }
+            log.debug("internal_id", internal_id)
+            var mrTask = task.create({
+                taskType: task.TaskType.MAP_REDUCE,
+                scriptId: "customscript_xxns_mr_popolate_inven_item",
+                deploymentId: "customdeploy_xxns_mr_popolate_inven_item"
+            });
 
-                var mrTaskId = mrTask.submit();
-                log.debug("mrTaskId", mrTaskId);
+            mrTask.params = {
+                "custscript_xxns_internal_id_to": JSON.stringify(internal_id)
+            };
+
+            var mrTaskId = mrTask.submit();
+            log.debug("mrTaskId", mrTaskId);
         }
 
         return { get, put, post }

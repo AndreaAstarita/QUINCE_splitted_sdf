@@ -20,10 +20,9 @@ define(['N/currentRecord', 'N/https', 'N/log', 'N/record', 'N/search', 'N/ui/mes
                 log.debug("1)popolate_ineventory_item");
                 var scriptId = "customscriptxxns_rl_popolate_inven_item";
                 var deploymentId = "customdeployxxns_rl_popolate_inven_item";
-                // var rec = currentRecord.get();
-                // var internal_id = rec.id
-                var params;
-                // var params = { "internal_id": internal_id }
+                var rec = currentRecord.get();
+                var internal_id = rec.id
+                var params = { "internal_id": internal_id }
                 var response = backgroundProcess(scriptId, deploymentId, params);
             } catch (e) { log.debug(e.title, e.message) }
         }

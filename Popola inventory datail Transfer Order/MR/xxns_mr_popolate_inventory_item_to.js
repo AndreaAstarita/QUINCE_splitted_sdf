@@ -93,7 +93,7 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                         "AND",
                         ["transaction.type", "anyof", "ItemRcpt"],
                         "AND",
-                        ["location", "anyof", location],
+                        ["inventorynumber.location", "anyof", location],
                         "AND",
                         ["item", "anyof", item]
                     ],

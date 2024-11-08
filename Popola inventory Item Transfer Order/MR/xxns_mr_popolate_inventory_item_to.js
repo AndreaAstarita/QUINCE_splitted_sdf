@@ -143,6 +143,10 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                 }
 
                 rectransferorder.commitLine({ sublistId: 'item' });
+                rectransferorder.setValue({
+                    fieldId: 'custbodyxxns_inventory_detail_popolato',
+                    value: true
+                });
                 var idtransferorder = rectransferorder.save({
                     enableSourcing: true,
                     ignoreMandatoryFields: true

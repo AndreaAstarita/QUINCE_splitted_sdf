@@ -31,6 +31,14 @@ define([
          * @since 2015.2
          */
 
+        function enableDisableButtons(form, custbodyxxns_inventory_detail_popolato) {
+            var custpage_popolate_inventory_item_btn = form.getButton("custpage_popolate_inventory_item");
+
+            if (custbodyxxns_inventory_detail_popolato === true) {
+                custpage_popolate_inventory_item_btn.isDisabled = true;
+            }
+        }
+
         //funzione che aggiunge i bottoni
         function addButtons(form) {
             form.clientScriptModulePath = "./xxns_cs_popolate_inventory_item_to.js";
@@ -45,9 +53,11 @@ define([
         const beforeLoad = (scriptContext) => {
             var rec = scriptContext.newRecord;
             let form = scriptContext.form;
+            var custbodyxxns_inventory_detail_popolato = rec.getValue("custbodyxxns_inventory_detail_popolato");
             if (scriptContext.type == scriptContext.UserEventType.VIEW) {
                 log.debug("view record");
                 addButtons(form);
+                enableDisableButtons(form, custbodyxxns_inventory_detail_popolato);
             }
         };
 

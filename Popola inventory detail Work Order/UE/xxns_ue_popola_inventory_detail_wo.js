@@ -5,7 +5,7 @@
 define(['N/record', 'N/log', 'N/task'], function (record, log, task) {
     function afterSubmit(scriptContext) {
         // Controlla se il record è stato creato
-        // if (scriptContext.type === scriptContext.UserEventType.CREATE) {
+        if (scriptContext.type === scriptContext.UserEventType.CREATE) {
             var newRecord = scriptContext.newRecord;
             var internalid_itemreceipt = newRecord.getValue("id");
             var linkWorkOrder = newRecord.getValue("custbodyxxns_linktworkorderjoin");
@@ -27,7 +27,7 @@ define(['N/record', 'N/log', 'N/task'], function (record, log, task) {
             } else {
                 log.debug("Campo non popolato", "Il campo custbodyxxns_linktworkorderjoin non è popolato, quindi il task non verrà eseguito.");
             }
-        // }
+        }
     }
 
     return {

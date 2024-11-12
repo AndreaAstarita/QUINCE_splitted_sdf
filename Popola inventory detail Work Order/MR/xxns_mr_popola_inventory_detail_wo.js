@@ -86,41 +86,61 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                 var line_unique_key_wo = rec[3].value;
                 log.debug("line_unique_key_wo", line_unique_key_wo);
 
+                var item_ir = rec[4].value[0].value;
+                log.debug("item_ir", item_ir);
 
-                // Load the item receipt record
-                var itemReceiptRecord = record.load({
-                    type: record.Type.ITEM_RECEIPT,
-                    id: internal_id_ir,
-                    isDynamic: true
-                });
+                var item_wo = rec[5].value[0].value;
+                log.debug("item_wo", item_wo);
 
-                // Load the work order record
-                var workOrderRecord = record.load({
-                    type: record.Type.WORK_ORDER,
-                    id: internal_id_wo,
-                    isDynamic: true
-                });
+                var quantity_wo = rec[6].value;
+                log.debug("quantity_wo", quantity_wo);
 
-                // Get the number of lines in the item receipt's item sublist
-                var itemCount_ir = itemReceiptRecord.getLineCount({ sublistId: 'item' });
-                log.debug("itemCount_ir", itemCount_ir);
+                if (item_wo === item_ir) {
+                    // Load the item receipt record
+                    var itemReceiptRecord = record.load({
+                        type: record.Type.ITEM_RECEIPT,
+                        id: internal_id_ir,
+                        isDynamic: true
+                    });
 
-                itemReceiptRecord.selectLine({ sublistId: 'item', line: line_id_ir - 1 });
+                    // Load the work order record
+                    var workOrderRecord = record.load({
+                        type: record.Type.WORK_ORDER,
+                        id: internal_id_wo,
+                        isDynamic: true
+                    });
 
-                var lineCount = workOrderRecord.getLineCount({ sublistId: 'item' });
+                    // Get the number of lines in the item receipt's item sublist
+                    var itemCount_ir = itemReceiptRecord.getLineCount({ sublistId: 'item' });
+                    log.debug("itemCount_ir", itemCount_ir);
 
-                for (var i = 0; i < lineCount; i++) {
-                    var currentLineUniqueKey = workOrderRecord.getSublistValue({ sublistId: 'item', fieldId: 'lineuniquekey', line: i });
+                    // Select the line in item receipt where item matches
+                    for (var i = 0; i < itemCount_ir; i++) {
+                        var currentItemIr = itemReceiptRecord.getSublistValue({
+                            sublistId: 'item',
+                            fieldId: 'item',
+                            line: i
+                        });
 
-                    if (currentLineUniqueKey === line_unique_key_wo) {
-                        workOrderRecord.selectLine({ sublistId: 'item', line: i });
-                        break;
+                        if (currentItemIr === item_ir) {
+                            itemReceiptRecord.selectLine({ sublistId: 'item', line: i });
+                            log.debug("Selected line in item receipt: ", i);
+                            break;
+                        }
                     }
-                }
 
+                    var lineCount = workOrderRecord.getLineCount({ sublistId: 'item' });
 
-                // Iterate through each line in the item receipt
-                for (var i = 0; i < itemCount_ir; i++) {
+                    for (var i = 0; i < lineCount; i++) {
+                        var currentLineUniqueKey = workOrderRecord.getSublistValue({ sublistId: 'item', fieldId: 'lineuniquekey', line: i });
+
+                        if (currentLineUniqueKey === line_unique_key_wo) {
+                            workOrderRecord.selectLine({ sublistId: 'item', line: i });
+                            log.debug("Selected line in work order: ", i);
+                            break;
+                        }
+                    }
+
                     // Access the inventory detail subrecord for the current line of the item receipt
                     var itemReceiptInventoryDetail = itemReceiptRecord.getCurrentSublistSubrecord({
                         sublistId: 'item',
@@ -140,6 +160,9 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                     // Get the number of inventory assignments in the item receipt
                     var inventoryAssignmentCount = itemReceiptInventoryDetail.getLineCount({ sublistId: 'inventoryassignment' });
                     log.debug("inventoryAssignmentCount", inventoryAssignmentCount);
+
+                    // Initialize a variable to track the total quantity added
+                    var totalQuantityAdded = 0;
 
                     // Iterate through each inventory assignment
                     for (var j = 0; j < inventoryAssignmentCount; j++) {
@@ -164,6 +187,13 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                             continue; // Skip if either value is missing
                         }
 
+                        // Check if adding this quantity would exceed quantity_wo
+                        // if (totalQuantityAdded + quantity > quantity_wo) {
+                        //     log.debug("Reached quantity_wo, skipping further inventory assignments for this line.");
+                        //     break; // Exit the loop if the limit is reached
+                        // }
+
+                        // log.debug("Attempting to add itemId: " + itemId + " with quantity: " + quantity);
                         workOrderInventoryDetail.selectNewLine({ sublistId: 'inventoryassignment' });
 
                         // Set values in the work order's inventory detail
@@ -180,23 +210,27 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
 
                         // Commit the line in the work order's inventory detail
                         workOrderInventoryDetail.commitLine({ sublistId: 'inventoryassignment' });
+
+                        // Update the total quantity added
+                        totalQuantityAdded += quantity;
                     }
 
                     // Commit the line in the work order's item sublist
                     workOrderRecord.commitLine({ sublistId: 'item' });
-                }
 
-                // Save the work order record if any changes were made
-                var work_order_id = workOrderRecord.save({
-                    enableSourcing: true,
-                    ignoreMandatoryFields: true
-                });
-                log.debug("work_order_id", work_order_id)
+                    // Save the work order record if any changes were made
+                    var work_order_id = workOrderRecord.save({
+                        enableSourcing: true,
+                        ignoreMandatoryFields: true
+                    });
+                    log.debug("work_order_id", work_order_id);
+                }
 
             } catch (e) {
                 log.debug(e.title, e.message);
             }
         };
+
 
 
 

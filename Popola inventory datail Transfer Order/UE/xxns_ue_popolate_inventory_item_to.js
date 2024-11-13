@@ -44,7 +44,7 @@ define([
             form.clientScriptModulePath = "./xxns_cs_popolate_inventory_detail_to.js";
             form.addButton({
                 id: "custpage_popolate_inventory_item",
-                label: "Popola Inventory Detail",
+                label: "ASS.lot",
                 functionName: "popolate_ineventory_item()",
             });
             log.debug("Button Added");

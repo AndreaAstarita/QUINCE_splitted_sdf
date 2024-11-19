@@ -83,24 +83,20 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                 var location = rec[5].value[0].value;
 
                 var inventorydetailSearchObj = search.create({
-                    type: "inventorydetail",
+                    type: "inventorynumber",
                     filters: [
                         ["expirationdate", "isnotempty", ""],
                         "AND",
-                        ["status", "anyof", "1"],
+                        ["quantityavailable", "greaterthan", "0"],
                         "AND",
-                        ["inventorynumber.quantityavailable", "greaterthan", "0"],
-                        "AND",
-                        ["transaction.type", "anyof", "ItemRcpt"],
-                        "AND",
-                        ["inventorynumber.location", "anyof", location],
+                        ["location", "anyof", location],
                         "AND",
                         ["item", "anyof", item]
                     ],
                     columns: [
-                        search.createColumn({ name: "internalid", join: "inventoryNumber", label: "Internal ID" }),
-                        search.createColumn({ name: "expirationdate", join: "inventoryNumber", label: "Expiration Date", sort: search.Sort.ASC }),
-                        search.createColumn({ name: "quantityavailable", join: "inventoryNumber", label: "Available" }),
+                        search.createColumn({ name: "internalid", label: "Internal ID" }),
+                        search.createColumn({ name: "expirationdate", label: "Expiration Date", sort: search.Sort.ASC }),
+                        search.createColumn({ name: "quantityavailable", label: "Available" }),
                     ]
                 });
 
@@ -124,8 +120,8 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
 
                 // Loop through inventory details and add to the subrecord
                 for (var j = 0; j < inventoryDetails.length; j++) {
-                    var availableQuantity = parseFloat(inventoryDetails[j].getValue({ name: "quantityavailable", join: "inventoryNumber" }));
-                    var internalId = inventoryDetails[j].getValue({ name: "internalid", join: "inventoryNumber" });
+                    var availableQuantity = parseFloat(inventoryDetails[j].getValue({ name: "quantityavailable" }));
+                    var internalId = inventoryDetails[j].getValue({ name: "internalid" });
 
                     if (totalQuantity < quantityRequired) {
                         var quantityToAdd = Math.min(availableQuantity, quantityRequired - totalQuantity);

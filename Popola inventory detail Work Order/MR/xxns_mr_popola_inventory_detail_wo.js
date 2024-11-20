@@ -166,20 +166,18 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
 
                     // Iterate through each inventory assignment
                     for (var j = 0; j < inventoryAssignmentCount; j++) {
-                        // Copy item and quantity from item receipt to work order
                         var itemId = itemReceiptInventoryDetail.getSublistValue({
                             sublistId: 'inventoryassignment',
                             fieldId: 'numberedrecordid',
                             line: j
                         });
-                        log.debug("itemId", itemId);
-
                         var quantity = itemReceiptInventoryDetail.getSublistValue({
                             sublistId: 'inventoryassignment',
                             fieldId: 'quantity',
                             line: j
                         });
 
+                        log.debug("itemId", itemId);
                         log.debug("quantity", quantity);
 
                         if (!itemId || quantity === null) {
@@ -187,13 +185,14 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                             continue; // Skip if either value is missing
                         }
 
-                        // Check if adding this quantity would exceed quantity_wo
-                        // if (totalQuantityAdded + quantity > quantity_wo) {
-                        //     log.debug("Reached quantity_wo, skipping further inventory assignments for this line.");
-                        //     break; // Exit the loop if the limit is reached
-                        // }
+                        // Calculate the quantity to add
+                        var quantityToAdd = Math.min(quantity, quantity_wo - totalQuantityAdded);
 
-                        // log.debug("Attempting to add itemId: " + itemId + " with quantity: " + quantity);
+                        if (quantityToAdd <= 0) {
+                            log.debug("Reached quantity_wo limit, skipping further inventory assignments for this line.");
+                            break; // Exit the loop if the limit is reached
+                        }
+
                         workOrderInventoryDetail.selectNewLine({ sublistId: 'inventoryassignment' });
 
                         // Set values in the work order's inventory detail
@@ -205,14 +204,14 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                         workOrderInventoryDetail.setCurrentSublistValue({
                             sublistId: 'inventoryassignment',
                             fieldId: 'quantity',
-                            value: quantity
+                            value: quantityToAdd
                         });
 
                         // Commit the line in the work order's inventory detail
                         workOrderInventoryDetail.commitLine({ sublistId: 'inventoryassignment' });
 
                         // Update the total quantity added
-                        totalQuantityAdded += quantity;
+                        totalQuantityAdded += quantityToAdd; // Update the total quantity added
                     }
 
                     // Commit the line in the work order's item sublist

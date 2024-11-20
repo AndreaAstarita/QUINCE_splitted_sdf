@@ -87,6 +87,8 @@ define(['N/log', 'N/record', 'N/runtime', 'N/search', 'N/task', './SS_MODULE_V4'
                     filters: [
                         ["expirationdate", "isnotempty", ""],
                         "AND",
+                        ["expirationdate", "notbefore", "today"],
+                        "AND",
                         ["quantityavailable", "greaterthan", "0"],
                         "AND",
                         ["location", "anyof", location],

@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!DOCTYPE pdf PUBLIC "-//big.faceless.org//report" "report-1.1.dtd">
+<pdf>
+<head>
+	<link name="NotoSans" type="font" subtype="truetype" src="${nsfont.NotoSans_Regular}" src-bold="${nsfont.NotoSans_Bold}" src-italic="${nsfont.NotoSans_Italic}" src-bolditalic="${nsfont.NotoSans_BoldItalic}" bytes="2" />
+	<#if .locale == "zh_CN">
+		<link name="NotoSansCJKsc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKsc_Regular}" src-bold="${nsfont.NotoSansCJKsc_Bold}" bytes="2" />
+	<#elseif .locale == "zh_TW">
+		<link name="NotoSansCJKtc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKtc_Regular}" src-bold="${nsfont.NotoSansCJKtc_Bold}" bytes="2" />
+	<#elseif .locale == "ja_JP">
+		<link name="NotoSansCJKjp" type="font" subtype="opentype" src="${nsfont.NotoSansCJKjp_Regular}" src-bold="${nsfont.NotoSansCJKjp_Bold}" bytes="2" />
+	<#elseif .locale == "ko_KR">
+		<link name="NotoSansCJKkr" type="font" subtype="opentype" src="${nsfont.NotoSansCJKkr_Regular}" src-bold="${nsfont.NotoSansCJKkr_Bold}" bytes="2" />
+	<#elseif .locale == "th_TH">
+		<link name="NotoSansThai" type="font" subtype="opentype" src="${nsfont.NotoSansThai_Regular}" src-bold="${nsfont.NotoSansThai_Bold}" bytes="2" />
+	</#if>
+    <style>
+		table {
+            font-size: 8pt;
+            margin-top: 10px;
+            table-layout: fixed;
+            page-break-inside: avoid;
+			font-family: 'Courier New', Courier, monospace;
+			font-weight: bold;
+        }
+		/* td p { align:left } */
+		.flex{
+			display: flex;
+			justify-content: space-between;
+			flex-wrap: nowrap;
+		}
+		span{
+			/* border:1px solid; */
+			padding: 0 0.01in 0 0.01in;
+		}
+		table{
+			width:100%
+		}
+    </style>
+</head>
+<body padding="0.1in 0.1in 0.1in 0.1in" size="70mm 35mm">
+    <#list record.items as label><#if item_index==0></#if>
+	<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
+	<table style="width: 2.5in; height: 0.8in; padding-top: 0.1in">	<!-- padding-top:-0.05in; -->
+		<tr  align='left'>
+			<td colspan='0'>
+				${label.item} <span style="position:relative; padding-left:0.9in;">${label.metallo} ${label.titolo}</span><br /> 
+				<!-- g ${label.pesoLordo} -->
+				<span style="position:relative; padding-left:0.6in;">${label.valuta}${label.unit}  ${label.basePrice}</span> 
+			</td> 
+		</tr>
+		<tr align='left'>
+			<#if (label.upcCode?length > 0)>
+				<#if label.upcCode?is_number && (label.upcCode?length == 12 || label.upcCode?length == 13)>
+					<td style="padding-left:-0.2in;">
+						<barcode style="font-size: 11pt;" bar-width="1.65" codetype="ean13" showtext="true" value="${label.upcCode}"></barcode>
+					</td>
+				<#else>
+					<td style="padding-left:-0.2in;">
+						<barcode style="font-size: 11pt;" bar-width="1.375" codetype="code128" showtext="true" value="${label.upcCode}"></barcode>
+					</td>
+				</#if>
+
+				<!-- <#if label.upcCode?is_number && (label.upcCode?length == 12 || label.upcCode?length == 13)>
+					<td style="padding-left:-0.2in;"><barcode bar-width="1.8" codetype="ean13" showtext="true" value="${label.upcCode?j_string}"></barcode></td>
+				<#else>
+					<td style="padding-left:-0.2in;"><barcode bar-width="1.6" codetype="code128" showtext="true" value="${label.upcCode?html}"></barcode></td>
+				</#if> -->
+			</#if>
+			</tr>
+		</table>
+	</#list>
+</body>
+</pdf>

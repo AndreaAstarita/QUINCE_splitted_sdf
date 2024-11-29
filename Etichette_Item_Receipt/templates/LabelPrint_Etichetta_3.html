@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!DOCTYPE pdf PUBLIC "-//big.faceless.org//report" "report-1.1.dtd">
+<pdf>
+<head>
+	<link name="NotoSans" type="font" subtype="truetype" src="${nsfont.NotoSans_Regular}" src-bold="${nsfont.NotoSans_Bold}" src-italic="${nsfont.NotoSans_Italic}" src-bolditalic="${nsfont.NotoSans_BoldItalic}" bytes="2" />
+	<#if .locale == "zh_CN">
+		<link name="NotoSansCJKsc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKsc_Regular}" src-bold="${nsfont.NotoSansCJKsc_Bold}" bytes="2" />
+	<#elseif .locale == "zh_TW">
+		<link name="NotoSansCJKtc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKtc_Regular}" src-bold="${nsfont.NotoSansCJKtc_Bold}" bytes="2" />
+	<#elseif .locale == "ja_JP">
+		<link name="NotoSansCJKjp" type="font" subtype="opentype" src="${nsfont.NotoSansCJKjp_Regular}" src-bold="${nsfont.NotoSansCJKjp_Bold}" bytes="2" />
+	<#elseif .locale == "ko_KR">
+		<link name="NotoSansCJKkr" type="font" subtype="opentype" src="${nsfont.NotoSansCJKkr_Regular}" src-bold="${nsfont.NotoSansCJKkr_Bold}" bytes="2" />
+	<#elseif .locale == "th_TH">
+		<link name="NotoSansThai" type="font" subtype="opentype" src="${nsfont.NotoSansThai_Regular}" src-bold="${nsfont.NotoSansThai_Bold}" bytes="2" />
+	</#if>
+    <style>
+		table {
+            font-size: 7pt;
+            margin-top: 10px;
+            table-layout: fixed;
+            page-break-inside: avoid;
+			font-family: 'Courier New', Courier, monospace;
+			font-weight: bold;
+        }
+		.flex{
+			display: flex;
+			justify-content: space-between;
+			flex-wrap: nowrap;
+			/* flex-direction: row; */
+		}
+		span{
+			/* border:1px solid; */
+			padding: 0 0.01in 0 0.01in;
+		}
+		/* tr{
+			border:2px solid;
+			border-color: green;
+		} */
+		table{
+			width:100%
+		}
+    </style>
+</head>
+<body padding="0.07in 0.07in 0.07in 0.07in" size="70mm 30mm">
+    <#list record.items as label><#if item_index==0></#if>
+	<table>
+		<tr>
+			<td class="flex">
+				<span>${label.poChristGermany}</span>
+				<span>${label.material}</span>
+				<span>${label.customerPartNum}</span>
+			</td>
+		</tr>
+		<tr>
+			<td class="flex">
+				<span>${label.item}</span>
+				<span>${label.description}</span>
+				<span>${label.valuta} ${label.basePrice}</span>
+			</td>
+		</tr>
+		<tr>
+			<td class="flex">
+				<span></span>
+				<span>
+					<#if label.upcCode?is_number && (label.upcCode?length == 12 || label.upcCode?length == 13)>
+						<barcode bar-width="1.8" codetype="ean13" showtext="true" value="${label.upcCode?j_string}"></barcode>
+					<#else>
+						<barcode bar-width="1.6" codetype="code128" showtext="true" value="${label.upcCode?html}"></barcode>
+					</#if>
+				</span>
+				<span></span>
+			</td>
+		</tr>
+	</table>
+	</#list>
+	<!-- <table style="width: 2.5in; height: 0.8in; padding-top:-0.05in; font-size: 10px">
+		<tr>
+			<td colspan='8' align='left'>${label.poChristGermany}</td>
+			<td colspan='5' align='left'>${label.material}</td>
+			<td colspan='10' align='left'>${label.customerPartNum}</td>
+		</tr>
+		<tr style="padding-top:-0.05in;">
+			<td colspan='8' align='left'>${label.item}</td>
+			<td colspan='8' align='left'>${label.description}</td>
+			<td colspan='6' align='left'>${label.valuta} ${label.itemRate}</td>
+		</tr>
+		<tr> 
+			<#if (label.upcCode?length > 0)>
+				<#if label.upcCode?is_number && (label.upcCode?length == 12 || label.upcCode?length == 13)>
+					<td><barcode bar-width="1.8" codetype="ean13" showtext="true" value="${label.upcCode?j_string}"></barcode></td>
+				<#else>
+					<td><barcode bar-width="1.6" codetype="code128" showtext="true" value="${label.upcCode?html}"></barcode></td>
+				</#if>
+			</#if>
+			</tr>
+			
+		</table> -->
+
+</body>
+</pdf>

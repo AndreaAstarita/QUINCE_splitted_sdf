@@ -9,17 +9,19 @@ define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log)
             id: fileId
         });
         log.debug({
-            title: "fileId:<br>xmlFile:<br>xmlFile.fileType:<br>fileXML:",
-            details: fileId+"<br>"+xmlFile+"<br>"+xmlFile.fileType+"<br>"+file.Type.XML
+            title: "fileId:<br>xmlFile:<br>xmlFile.fileType:",
+            details: fileId+"<br>"+xmlFile+"<br>"+xmlFile.fileType
         });
         if (xmlFile.fileType !== file.Type.XMLDOC) {
             throw new Error('Il file caricato non è un file XML.');
         }
-        
         var xmlContent = xml.Parser.fromString({
             text: xmlFile.getContents()
         });
-        
+        log.debug({
+            title: "xmlContent:",
+            details: xmlContent
+        });
         var pdfFile = render.xmlToPdf({
             xmlString: xmlContent
         });

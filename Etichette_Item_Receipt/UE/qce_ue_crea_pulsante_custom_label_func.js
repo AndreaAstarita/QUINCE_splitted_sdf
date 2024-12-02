@@ -34,6 +34,52 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
         function checkListFields(ssResults, label, index) {
             return (ssResults[index].find(oI => oI['label'] === label).value[0] ? ssResults[index].find(oI => oI['label'] === label).value[0].text : '')
         }
+        function cleanStringForXmlRenderer(inputString) {
+            // Verifica che l'input sia una stringa
+            if (typeof inputString !== 'string') {
+                return inputString;
+            }
+        
+            // Mappa di sostituzione per caratteri accentati
+            const accentMap = {
+                'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a',
+                'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
+                'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
+                'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o',
+                'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
+                'ý': 'y', 'ÿ': 'y',
+                'ñ': 'n',
+                'ç': 'c',
+                'À': 'A', 'Á': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'Å': 'A',
+                'È': 'E', 'É': 'E', 'Ê': 'E', 'Ë': 'E',
+                'Ì': 'I', 'Í': 'I', 'Î': 'I', 'Ï': 'I',
+                'Ò': 'O', 'Ó': 'O', 'Ô': 'O', 'Õ': 'O', 'Ö': 'O',
+                'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U',
+                'Ý': 'Y',
+                'Ñ': 'N',
+                'Ç': 'C'
+            };
+        
+            return inputString
+                // Rimuovi caratteri accentati
+                .replace(/[àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝÑÇ]/g, 
+                    char => accentMap[char] || char)
+                // Rimuove spazi all'inizio e alla fine
+                .trim()
+                // Rimuove tutti gli spazi interni
+                .replace(/\s+/g, '')
+                // Rimuove caratteri speciali e punteggiatura
+                .replace(/[^\w]/gi, '')
+                // Rimuove caratteri non stampabili
+                .replace(/[\0-\x1F\x7F-\x9F]/g, '')
+                // Converte in camelCase
+                .replace(/(?:^\w|[A-Z]|\b\w)/g, function(word, index) {
+                    return index === 0 ? word.toLowerCase() : word.toUpperCase();
+                })
+                // Rimuove eventuali caratteri non ASCII
+                .replace(/[^\x00-\x7F]/g, '');
+        }
+        // COMINCIA LO USER EVENT
         const beforeLoad = (scriptContext) => {
             log.debug({
                 title: 'Info User:',
@@ -89,8 +135,11 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             resCustomLabel = '';
                             // resCustomLabel = resItems[i].find(oI => oI['label'] === arrSSCustomLabels[j]).value;
                             resCustomLabel = checkFields(resItems, arrSSCustomLabels[j], i);
-                            objLine[arrSSCustomLabels[j]] = resCustomLabel;
+                            // Ripulisco le etichette ti tutti gli eventuali spazi o caratteri speciali che possono dare errore:
+                            objLine[cleanStringForXmlRenderer(arrSSCustomLabels[j])] = resCustomLabel;
                         }
+                        
+
                         // Esempi di assegnazioni singoli, senza automatismi
                         // var resItemRate = resItems[i].find(oI => oI['label'] === 'Item Rate').value;
                         // var resTipoItem = checkListFields(resItems, 'Tipo Item', i);
@@ -170,8 +219,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             //     tipoItem: resTipoItem,
                             //     unit: resUnit
                             // }
-
-
+                            
                             // Aggiorno il record delle linee: Array composto dinamicamente
                             arrLines.push(objLine);
                         }
@@ -230,7 +278,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                         log.debug("File ID...", idFile);
                     } catch (e) {
                         log.error({
-                            title: 'Errore nella creazione del file: '+ e.title,
+                            title: 'Errore nella creazione del file: ' + e.title,
                             details: e.message
                         });
                     }

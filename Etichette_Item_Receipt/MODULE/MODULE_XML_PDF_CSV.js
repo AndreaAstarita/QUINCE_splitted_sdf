@@ -50,6 +50,52 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
 
   */
 
+  // Funzione che ripulisce tutte le stringhe da spazi e caratteri speciali, e inoltre sostituisce i caratteri accentati con i corrispondenti caratteri non accentati.
+  function cleanStringForXmlRenderer(inputString) {
+    // Verifica che l'input sia una stringa
+    if (typeof inputString !== 'string') {
+      return inputString;
+    }
+
+    // Mappa di sostituzione per caratteri accentati
+    const accentMap = {
+      'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a',
+      'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
+      'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
+      'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o',
+      'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
+      'ý': 'y', 'ÿ': 'y',
+      'ñ': 'n',
+      'ç': 'c',
+      'À': 'A', 'Á': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'Å': 'A',
+      'È': 'E', 'É': 'E', 'Ê': 'E', 'Ë': 'E',
+      'Ì': 'I', 'Í': 'I', 'Î': 'I', 'Ï': 'I',
+      'Ò': 'O', 'Ó': 'O', 'Ô': 'O', 'Õ': 'O', 'Ö': 'O',
+      'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U',
+      'Ý': 'Y',
+      'Ñ': 'N',
+      'Ç': 'C'
+    };
+
+    return inputString
+      // Rimuovi caratteri accentati
+      .replace(/[àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝÑÇ]/g,
+        char => accentMap[char] || char)
+      // Rimuove spazi all'inizio e alla fine
+      .trim()
+      // Rimuove tutti gli spazi interni
+      .replace(/\s+/g, '')
+      // Rimuove caratteri speciali e punteggiatura
+      .replace(/[^\w]/gi, '')
+      // Rimuove caratteri non stampabili
+      .replace(/[\0-\x1F\x7F-\x9F]/g, '')
+      // Converte in camelCase
+      .replace(/(?:^\w|[A-Z]|\b\w)/g, function (word, index) {
+        return index === 0 ? word.toLowerCase() : word.toUpperCase();
+      })
+      // Rimuove eventuali caratteri non ASCII
+      .replace(/[^\x00-\x7F]/g, '');
+  }
   function findFile(fileName, folder) {
     var fileSearchObj = search.create({
       type: "file",
@@ -254,6 +300,7 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         data: articoloRec
       }); 
       */
+      log.debug("addCustomDataSource Data:", arrayElementsLines[j].obj);
       try {
         renderer.addCustomDataSource({
           format: render.DataSource.OBJECT,
@@ -264,14 +311,14 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
         log.debug("Error renderer.addCustomDataSource: ", e);
       }
       log.debug('line: ' + j, arrayElementsLines[j]);
-      log.debug('line: ' + j, renderer);
+      // log.debug('line: ' + j, renderer);
     }
 
 
     log.debug("213", renderer);
-    try{
+    try {
       var contentXML = renderer.renderAsString();
-    } catch(e){
+    } catch (e) {
       log.debug("errore renderAsString", e);
     }
     log.debug("215", contentXML);

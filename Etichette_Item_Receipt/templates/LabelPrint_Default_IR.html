@@ -39,14 +39,13 @@
     </style>
 </head>
 <body padding="0.1in 0.1in 0.1in 0.1in" size="80mm 120mm">
+	Test 1
     <#list record.items as label><#if item_index==0></#if>
 	<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
-	<table style="width: 2.5in; height: 0.8in; padding-top: 0.1in">	<!-- padding-top:-0.05in; -->
+	<table>	<!-- padding-top:-0.05in; -->
 		<tr  align='left'>
-			<td colspan='0'>
-				<span style="position:relative; padding-left:0.9in;">DATA INGRESSO: ${label.dataIngresso}</span><br /> 
-				<!-- g ${label.pesoLordo} -->
-				<span style="position:relative; padding-left:0.6in;"></span> 
+			<td colspan='1'>
+				DATA INGRESSO: ${label.dataIngresso}<br /> 
 			</td> 
 		</tr>
 		<tr align='left'>

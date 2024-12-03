@@ -39,7 +39,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
             if (typeof inputString !== 'string') {
                 return inputString;
             }
-        
+
             // Mappa di sostituzione per caratteri accentati
             const accentMap = {
                 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a',
@@ -59,10 +59,10 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                 'Ñ': 'N',
                 'Ç': 'C'
             };
-        
+
             return inputString
                 // Rimuovi caratteri accentati
-                .replace(/[àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝÑÇ]/g, 
+                .replace(/[àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝÑÇ]/g,
                     char => accentMap[char] || char)
                 // Rimuove spazi all'inizio e alla fine
                 .trim()
@@ -73,7 +73,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                 // Rimuove caratteri non stampabili
                 .replace(/[\0-\x1F\x7F-\x9F]/g, '')
                 // Converte in camelCase
-                .replace(/(?:^\w|[A-Z]|\b\w)/g, function(word, index) {
+                .replace(/(?:^\w|[A-Z]|\b\w)/g, function (word, index) {
                     return index === 0 ? word.toLowerCase() : word.toUpperCase();
                 })
                 // Rimuove eventuali caratteri non ASCII
@@ -95,11 +95,12 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
             var forlderTemplate = scriptObj.getParameter({ name: 'custscript_template_folder' });
             var folderPDF = scriptObj.getParameter({ name: 'custscript_folder_pdf' });
             var templateName = scriptObj.getParameter({ name: 'custscript_template_name' });
+            var indirizzoLogo = scriptObj.getParameter({ name: 'custscript_path_logo' });
 
             if (scriptContext.type === scriptContext.UserEventType.VIEW) {
 
                 // Creazione funzione di generazione etichette:
-                function creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, forlderTemplate) {
+                function creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, forlderTemplate, pathLogo) {
                     var filtri = [];
                     var fRecord = search.createFilter({
                         name: 'internalid',
@@ -138,7 +139,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             // Ripulisco le etichette ti tutti gli eventuali spazi o caratteri speciali che possono dare errore:
                             objLine[cleanStringForXmlRenderer(arrSSCustomLabels[j])] = resCustomLabel;
                         }
-                        
+
 
                         // Esempi di assegnazioni singoli, senza automatismi
                         // var resItemRate = resItems[i].find(oI => oI['label'] === 'Item Rate').value;
@@ -219,7 +220,19 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             //     tipoItem: resTipoItem,
                             //     unit: resUnit
                             // }
-                            
+                            var n = null;
+                            var n= j+1;
+                            objLine['n'] = n;
+                            objLine[cleanStringForXmlRenderer(customLabelLoop)] = resQuantity;
+                            log.debug({
+                                title: cleanStringForXmlRenderer(customLabelLoop),
+                                details: objLine[cleanStringForXmlRenderer(customLabelLoop)]
+                            });
+                            log.debug({
+                                title: 'objLine['+j+']:',
+                                details: objLine['n']
+                            });
+
                             // Aggiorno il record delle linee: Array composto dinamicamente
                             arrLines.push(objLine);
                         }
@@ -266,11 +279,25 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                         details: templateId
                     });
 
+                    if (pathLogo) {
+                        // CREO L'ARRAY DELLE TABELLE DI TESTATA:
+                        var arrayElementsHead = [];
+                        // ciascun elemento è composto dall'alias e dall'oggetto vero e proprio
+                        arrayElementsHead.push({
+                            obj: {
+                                logo: pathLogo
+                            },
+                            alias: 'testata'
+                        });
+                    }else{
+                        var arrayElementsHead = [];
+                    }
+
                     try {
                         // Lancio la funzione che popola il template:
                         var idFile = module_xml_pdf.popolaAdvancedTemplate(
                             templateId,
-                            [],
+                            arrayElementsHead,
                             arrayElementsLines,
                             folderPDF,
                             templateName + '_' + idRec
@@ -290,7 +317,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
 
 
                 // Richiamo la funzione
-                var idPdf = creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, forlderTemplate)
+                var idPdf = creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, forlderTemplate, indirizzoLogo)
 
                 // ------------------- TIPOLOGIA DI TEMPLATE ------------------------- //
                 // var tipoEtichetta = scriptContext.newRecord.getValue({

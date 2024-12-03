@@ -1,57 +1,76 @@
 <?xml version="1.0"?>
 <!DOCTYPE pdf PUBLIC "-//big.faceless.org//report" "report-1.1.dtd">
 <pdf>
-<head>
-	<link name="NotoSans" type="font" subtype="truetype" src="${nsfont.NotoSans_Regular}" src-bold="${nsfont.NotoSans_Bold}" src-italic="${nsfont.NotoSans_Italic}" src-bolditalic="${nsfont.NotoSans_BoldItalic}" bytes="2" />
-	<#if .locale == "zh_CN">
-		<link name="NotoSansCJKsc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKsc_Regular}" src-bold="${nsfont.NotoSansCJKsc_Bold}" bytes="2" />
-	<#elseif .locale == "zh_TW">
-		<link name="NotoSansCJKtc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKtc_Regular}" src-bold="${nsfont.NotoSansCJKtc_Bold}" bytes="2" />
-	<#elseif .locale == "ja_JP">
-		<link name="NotoSansCJKjp" type="font" subtype="opentype" src="${nsfont.NotoSansCJKjp_Regular}" src-bold="${nsfont.NotoSansCJKjp_Bold}" bytes="2" />
-	<#elseif .locale == "ko_KR">
-		<link name="NotoSansCJKkr" type="font" subtype="opentype" src="${nsfont.NotoSansCJKkr_Regular}" src-bold="${nsfont.NotoSansCJKkr_Bold}" bytes="2" />
-	<#elseif .locale == "th_TH">
-		<link name="NotoSansThai" type="font" subtype="opentype" src="${nsfont.NotoSansThai_Regular}" src-bold="${nsfont.NotoSansThai_Bold}" bytes="2" />
-	</#if>
-    <style>
-		table {
-            font-size: 8pt;
-            margin-top: 10px;
-            table-layout: fixed;
-            page-break-inside: avoid;
-			font-family: 'Courier New', Courier, monospace;
-			font-weight: bold;
-        }
-		/* td p { align:left } */
-		.flex{
-			display: flex;
-			justify-content: space-between;
-			flex-wrap: nowrap;
-		}
-		span{
-			/* border:1px solid; */
-			padding: 0 0.01in 0 0.01in;
-		}
-		table{
-			width:100%
-		}
-    </style>
-</head>
-<body padding="0.1in 0.1in 0.1in 0.1in" size="80mm 120mm">
-	Test 1
-    <#list record.items as label><#if item_index==0></#if>
-	<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
-	<table>	<!-- padding-top:-0.05in; -->
-		<tr  align='left'>
-			<td colspan='1'>
-				DATA INGRESSO: ${label.dataIngresso}<br /> 
-			</td> 
-		</tr>
-		<tr align='left'>
-			<td></td>
-			</tr>
-		</table>
-	</#list>
-</body>
+
+	<head>
+		<link name="NotoSans" type="font" subtype="truetype" src="${nsfont.NotoSans_Regular}"
+			src-bold="${nsfont.NotoSans_Bold}" src-italic="${nsfont.NotoSans_Italic}"
+			src-bolditalic="${nsfont.NotoSans_BoldItalic}" bytes="2" />
+		<#if .locale=="zh_CN">
+			<link name="NotoSansCJKsc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKsc_Regular}"
+				src-bold="${nsfont.NotoSansCJKsc_Bold}" bytes="2" />
+			<#elseif .locale=="zh_TW">
+				<link name="NotoSansCJKtc" type="font" subtype="opentype" src="${nsfont.NotoSansCJKtc_Regular}"
+					src-bold="${nsfont.NotoSansCJKtc_Bold}" bytes="2" />
+				<#elseif .locale=="ja_JP">
+					<link name="NotoSansCJKjp" type="font" subtype="opentype" src="${nsfont.NotoSansCJKjp_Regular}"
+						src-bold="${nsfont.NotoSansCJKjp_Bold}" bytes="2" />
+					<#elseif .locale=="ko_KR">
+						<link name="NotoSansCJKkr" type="font" subtype="opentype" src="${nsfont.NotoSansCJKkr_Regular}"
+							src-bold="${nsfont.NotoSansCJKkr_Bold}" bytes="2" />
+						<#elseif .locale=="th_TH">
+							<link name="NotoSansThai" type="font" subtype="opentype"
+								src="${nsfont.NotoSansThai_Regular}" src-bold="${nsfont.NotoSansThai_Bold}" bytes="2" />
+		</#if>
+		<style>
+			table {
+				font-size: 8pt;
+				margin-top: 10px;
+				table-layout: fixed;
+				page-break-inside: avoid;
+				font-family: 'Courier New', Courier, monospace;
+				font-weight: bold;
+				border: 1px solid black;
+				/* Added thin border */
+				border-collapse: collapse;
+				/* Ensure border collapses */
+			}
+
+			/* td p { align:left } */
+			.flex {
+				display: flex;
+				justify-content: space-between;
+				flex-wrap: nowrap;
+			}
+
+			span {
+				/* border:1px solid; */
+				padding: 0 0.01in 0 0.01in;
+			}
+
+			table {
+				width: 100%
+			}
+		</style>
+	</head>
+
+	<body padding="0.05in 0.05in 0.05in 0.05in" size="80mm 120mm">
+		Test 1
+		<#list record.items as label>
+			<#if item_index==0></#if>
+			<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
+			<table> <!-- padding-top:-0.05in; -->
+				<tr align='left'>
+					<td colspan='1' style="font-size: 7pt;">
+						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 60%; height: 60%;"
+							src="${testata.logo}" />
+						DATA<br />INGRESSO: ${label.dataIngresso} N. ${label.n}/${label.totaleColli}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td></td>
+				</tr>
+			</table>
+		</#list>
+	</body>
 </pdf>

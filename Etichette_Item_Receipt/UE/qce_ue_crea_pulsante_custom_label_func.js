@@ -112,7 +112,9 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                     var resItems = SS_MODULE.ssResults(searchItems, filtri);
                     log.debug('resItems:', resItems);
                     var arrLines = [];
-                    var objLine = {};
+                    // Remove this line as we'll declare objLine inside the loop
+                    // var objLine = {};
+
                     // Salvo il risultato della Search:
                     // saveJsonToFile(resItems, 2382, 'ss_if.json');
                     log.debug({
@@ -123,23 +125,10 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                         title: 'arrSSCustomLabels pre campi',
                         details: arrSSCustomLabels
                     })
+                    // CICLO SUI RISULTATI DELLA ss:
                     for (var i = 0; i < resItems.length; i++) {
                         // Estraggo i Valori delle quantità per ciascun tipo di Item e creo una singola linea per ciascun Item
                         var resQuantity = resItems[i].find(oI => oI['label'] === customLabelLoop).value;
-                        var resCustomLabel = '';
-                        // Estraggo tutti i campi che mi servono in base ai parametri passati dal deployment, che dovranno andare a comporre la mia etichetta custom
-                        for (var j = 0; j < arrSSCustomLabels.length; j++) {
-                            log.debug({
-                                title: 'arrSSCustomLabels[j]',
-                                details: arrSSCustomLabels[j]
-                            });
-                            resCustomLabel = '';
-                            // resCustomLabel = resItems[i].find(oI => oI['label'] === arrSSCustomLabels[j]).value;
-                            resCustomLabel = checkFields(resItems, arrSSCustomLabels[j], i);
-                            // Ripulisco le etichette ti tutti gli eventuali spazi o caratteri speciali che possono dare errore:
-                            objLine[cleanStringForXmlRenderer(arrSSCustomLabels[j])] = resCustomLabel;
-                        }
-
 
                         // Esempi di assegnazioni singoli, senza automatismi
                         // var resItemRate = resItems[i].find(oI => oI['label'] === 'Item Rate').value;
@@ -196,7 +185,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
 
 
                         // Ciclo sulle quantità degli oggetti in modo da ottenere esattamente una etichetta per Item
-                        for (var j = 0; j < resQuantity; j++) {
+                        for (var k = 0; k < resQuantity; k++) {
                             // // Compongo la variabile linea
                             // objLine = {
                             //     item: resItem,
@@ -220,16 +209,33 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             //     tipoItem: resTipoItem,
                             //     unit: resUnit
                             // }
-                            var n = null;
-                            var n= j+1;
-                            objLine['n'] = n;
+
+                            // FONDAMENTALE!!!!! Create a new object for each iteration
+                            // SENZA QUESTO PEZZO AVREMO SEMPRE LO STESSO DATO
+                            var objLine = {};  // Move the declaration here
+                            var resCustomLabel = '';
+                            objLine['n'] = k + 1;
                             objLine[cleanStringForXmlRenderer(customLabelLoop)] = resQuantity;
+
+                            // Estraggo tutti i campi che mi servono in base ai parametri passati dal deployment, che dovranno andare a comporre la mia etichetta custom
+                            for (var j = 0; j < arrSSCustomLabels.length; j++) {
+                                log.debug({
+                                    title: 'arrSSCustomLabels[j]',
+                                    details: arrSSCustomLabels[j]
+                                });
+                                resCustomLabel = '';
+                                // resCustomLabel = resItems[i].find(oI => oI['label'] === arrSSCustomLabels[j]).value;
+                                resCustomLabel = checkFields(resItems, arrSSCustomLabels[j], i);
+                                // Ripulisco le etichette di tutti gli eventuali spazi o caratteri speciali che possono dare errore:
+                                objLine[cleanStringForXmlRenderer(arrSSCustomLabels[j])] = resCustomLabel;
+                            }
+                           
                             log.debug({
                                 title: cleanStringForXmlRenderer(customLabelLoop),
                                 details: objLine[cleanStringForXmlRenderer(customLabelLoop)]
                             });
                             log.debug({
-                                title: 'objLine['+j+']:',
+                                title: 'objLine[' + k + ']:',
                                 details: objLine['n']
                             });
 
@@ -289,7 +295,7 @@ define(['N/file', 'N/log', 'N/url', 'N/record', 'N/runtime', 'N/search', './../M
                             },
                             alias: 'testata'
                         });
-                    }else{
+                    } else {
                         var arrayElementsHead = [];
                     }
 

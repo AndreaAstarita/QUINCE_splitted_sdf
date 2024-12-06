@@ -24,7 +24,7 @@
 		</#if>
 		<style>
 			table {
-				font-size: 8pt;
+				font-size: 10pt;
 				margin-top: 10px;
 				table-layout: fixed;
 				page-break-inside: avoid;
@@ -54,21 +54,66 @@
 		</style>
 	</head>
 
-	<body padding="0.05in 0.05in 0.05in 0.05in" size="80mm 120mm">
-		Test 1
+	<body padding="0.05in 0.05in 0.05in 0.05in" size="120mm 80mm">
+		<!-- Test 1 -->
 		<#list record.items as label>
 			<#if item_index==0></#if>
 			<!-- Se è un memberof è popolato e quindi l'item è un kit devo spostare la tabella più a sinistra, altrimenti il codice a barre non ci sta.-->
 			<table> <!-- padding-top:-0.05in; -->
 				<tr align='left'>
-					<td colspan='1' style="font-size: 7pt;">
-						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 60%; height: 60%;"
+					<td colspan='2' style="font-size: 7pt; display: flex; align-items: center;">
+						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 100%; height: 100%;"
 							src="${testata.logo}" />
-						DATA<br />INGRESSO: ${label.dataIngresso} N. ${label.n}/${label.totaleColli}
+					</td>
+					<td colspan='1'>
+						DATA<br />INGRESSO: ${label.dataIngresso}
+					</td>
+					<td colspan='1'>
+						<b>N. ${label.n}/${label.totaleColli}</b>
 					</td>
 				</tr>
 				<tr align='left'>
-					<td></td>
+					<td colspan='4'>
+						<b>DESCR:</b> ${label.descr}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>COD:</b> ${label.cod}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>COD ERYDEL:</b> ${label.codErydel}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>FORN:</b> ${label.forn}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>LOT/SN:</b> ${label.lotSN}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='2'>
+						<b>QTA LOT:</b> ${label.lotQuantity} 
+					</td>
+					<td colspan='2'>
+						<b>TOT COLLI:</b> ${label.totaleColli}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>QTA COLLO:</b> ${label.quantitaCollo}
+					</td>
+				</tr>
+				<tr align='left'>
+					<td colspan='4'>
+						<b>SCADENZA:</b> ${label.scadenza}
+					</td>
 				</tr>
 			</table>
 		</#list>

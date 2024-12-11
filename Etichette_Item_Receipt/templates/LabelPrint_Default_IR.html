@@ -24,7 +24,7 @@
 		</#if>
 		<style>
 			table {
-				font-size: 10pt;
+				font-size: 13pt;
 				margin-top: 10px;
 				table-layout: fixed;
 				page-break-inside: avoid;
@@ -65,54 +65,54 @@
 						<@filecabinet nstype="image" style="float: left; max-width: 100px; width: 100%; height: 100%;"
 							src="${testata.logo}" />
 					</td>
-					<td colspan='2'><span style="font-family: Arial, sans-serif;">DATA<br />INGRESSO:</span>
-						${label.dataIngresso}
+					<td colspan='2'><span style="font-family: Arial, sans-serif; font-size: 10pt;">DATA<br />INGRESSO:</span>
+						<span style="font-size: 10pt;">${label.dataIngresso}</span>
 					</td>
-					<td colspan='1' align='right'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>N. ${label.n}/${label.totaleColli}</b></span>
-					</td>
-				</tr>
-				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>DESCR:</b></span> ${label.descr}
+					<td colspan='1' align='left'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>N. ${label.n}/${label.totaleColli}</b></span>
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>COD:</b></span> ${label.cod}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>DESCR:</b></span> ${label.descr}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>COD ERYDEL:</b></span> ${label.codErydel}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD:</b></span> ${label.cod}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>FORN:</b></span> ${label.forn}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>COD ERYDEL:</b></span> ${label.codErydel}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>LOT/SN:</b></span> ${label.lotSN}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>FORN:</b></span> ${label.forn}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='2'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>QTA LOT:</b></span> ${label.lotQuantity}
-					</td>
-					<td colspan='2'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>TOT COLLI:</b></span> ${label.totaleColli}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>LOT/SN:</b></span> ${label.lotSN}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>QTA COLLO:</b></span> ${label.quantitaCollo}
+					<td colspan='3'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA LOT:</b></span> ${label.lotQuantity}
+					</td>
+					<td colspan='2' align='right'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>TOT COLLI:</b></span> ${label.totaleColli}
 					</td>
 				</tr>
 				<tr align='left' style="line-height: 13;">
-					<td colspan='4'>
-						<span style="font-family: Arial, sans-serif; font-size: 17pt;"><b>SCADENZA:</b></span> ${label.scadenza}
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>QTA COLLO:</b></span> ${label.quantitaCollo}
+					</td>
+				</tr>
+				<tr align='left' style="line-height: 13;">
+					<td colspan='5'>
+						<span style="font-family: Arial, sans-serif; font-size: 15pt;"><b>SCADENZA:</b></span> ${label.scadenza}
 					</td>
 				</tr>
 			</table>

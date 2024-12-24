@@ -49,7 +49,10 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
   const separatore = ";"; // Puoi impostare il separatore desiderato, come ad esempio ";"
 
   */
-
+  // Funzione che serve ad evitare gli errori dovutiad estrazioni di campi lista nella SS
+  function checkListFields(ssResults, label, index) {
+    return (ssResults[index].find(oI => oI['label'] === label).value[0] ? ssResults[index].find(oI => oI['label'] === label).value[0].text : '')
+  }
   // Funzione che ripulisce tutte le stringhe da spazi e caratteri speciali, e inoltre sostituisce i caratteri accentati con i corrispondenti caratteri non accentati.
   function cleanStringForXmlRenderer(inputString) {
     // Verifica che l'input sia una stringa
@@ -395,6 +398,163 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     });
   }
 
+  // Creazione funzione di generazione etichette: 
+  // Da utilizzare per tutti i clienti che vogliono un pulsante per la generazione di etichette custom. 
+  // Richiede dei parametri da settare nel deployment dello script che definiscono i campi da scrivere nelle etichette e il campo che serve per fare il ciclo sulle etichette (solitamente la quantity)
+  // ES: etichette per il cliente QUINCE
+  function creaEtichette(SS_MODULE, idRec, templateName, searchItems, arrSSCustomLabels, customLabelLoop, folderPDF, forlderTemplate, pathLogo) {
+    var filtri = [];
+    var fRecord = search.createFilter({
+      name: 'internalid',
+      operator: search.Operator.ANYOF,
+      values: idRec
+    });
+    filtri.push(fRecord);
+
+    var resItems = SS_MODULE.ssResults(searchItems, filtri);
+    log.debug('resItems:', resItems);
+    var arrLines = [];
+    // Remove this line as we'll declare objLine inside the loop
+    // var objLine = {};
+
+    // Salvo il risultato della Search:
+    // saveJsonToFile(resItems, 2382, 'ss_if.json');
+    log.debug({
+      title: 'templateName pre campi',
+      details: templateName
+    })
+    log.debug({
+      title: 'arrSSCustomLabels pre campi',
+      details: arrSSCustomLabels
+    })
+    // CICLO SUI RISULTATI DELLA ss:
+    for (var i = 0; i < resItems.length; i++) {
+      // Estraggo i Valori delle quantità per ciascun tipo di Item e creo una singola linea per ciascun Item
+      var resQuantity = resItems[i].find(oI => oI['label'] === customLabelLoop).value;
+
+      // Taglio i campi in base al Template corrispondente per assicurarmi che non sforino nelle righe.
+      // I valori di taglio sono nella documentazione del cliente C&S sulla repository Lunghezza_campo_LAbel.txt
+      // switch (templateName) {
+      //     case 'LabelPrint_Etichetta_1':
+      //         resItem = resItem.substring(0, 16);
+      //         break;
+      //     case 'LabelPrint_Etichetta_2':
+      //         resItem = resItem.substring(0, 16);
+      //         break;
+      //     case 'LabelPrint_Etichetta_3':
+      //         resItem = resItem.substring(0, 16);
+      //         break;
+      //     case 'LabelPrint_Etichetta_4':
+      //         resItem = resItem.substring(0, 11);
+      //         break;
+      //     default:
+      //         resItem = resItem.substring(0, 16);
+      //         break;
+      // }
+      // Fine tagli di tutti campi
+
+
+      // Ciclo sulle quantità degli oggetti in modo da ottenere esattamente una etichetta per Item
+      for (var k = 0; k < resQuantity; k++) {
+        // FONDAMENTALE!!!!! Create a new object for each iteration
+        // SENZA QUESTO PEZZO AVREMO SEMPRE LO STESSO DATO
+        var objLine = {};  // Move the declaration here
+        var resCustomLabel = '';
+        objLine['n'] = k + 1;
+        objLine[cleanStringForXmlRenderer(customLabelLoop)] = resQuantity;
+
+        // Estraggo tutti i campi che mi servono in base ai parametri passati dal deployment, che dovranno andare a comporre la mia etichetta custom
+        for (var j = 0; j < arrSSCustomLabels.length; j++) {
+          log.debug({
+            title: 'arrSSCustomLabels[j]',
+            details: arrSSCustomLabels[j]
+          });
+          resCustomLabel = '';
+          // resCustomLabel = resItems[i].find(oI => oI['label'] === arrSSCustomLabels[j]).value;
+          resCustomLabel = checkFields(resItems, arrSSCustomLabels[j], i);
+          // Ripulisco le etichette di tutti gli eventuali spazi o caratteri speciali che possono dare errore:
+          objLine[cleanStringForXmlRenderer(arrSSCustomLabels[j])] = resCustomLabel;
+        }
+
+        log.debug({
+          title: cleanStringForXmlRenderer(customLabelLoop),
+          details: objLine[cleanStringForXmlRenderer(customLabelLoop)]
+        });
+        log.debug({
+          title: 'objLine[' + k + ']:',
+          details: objLine['n']
+        });
+
+        // Aggiorno il record delle linee: Array composto dinamicamente
+        arrLines.push(objLine);
+      }
+      // ALLA FINE DI OGNI QUANTITà DI ITEM DEVO AGGIUNGERE L'ETICHETTA RIEPILOGATIVA: 
+      // DOPO AVER AGGIUNGO L'ETICHETTA DEVO FARE IL PUSH NELL'ARRAY arrLines 
+      // Setto quindi un totale per ciascun item
+    } // end loop REsults
+
+    // ------------------------- COSTRUZIONE DATI INPUT PER IL TEMPLATE ------------------------ //
+    var recItems = { items: arrLines };
+
+    // CREO L'ARRAY DELLE TABELLE DI LINEA:
+    var arrayElementsLines = [];
+
+    arrayElementsLines.push({
+      obj: recItems,
+      alias: 'record' // in questo caso l'alias è il tag del record type non quello della sublist
+    });
+
+    // Estraggo il valore della cartella e del template corrispondente:
+    var folderId = generateFolderFromPath(forlderTemplate);
+    log.debug({
+      title: "folderId:",
+      details: folderId
+    });
+    log.debug({
+      title: "templateName:",
+      details: templateName
+    });
+    var templateId = findFile(templateName + '.html', folderId);
+    log.debug({
+      title: "templateId:",
+      details: templateId
+    });
+
+    if (pathLogo) {
+      // CREO L'ARRAY DELLE TABELLE DI TESTATA:
+      var arrayElementsHead = [];
+      // ciascun elemento è composto dall'alias e dall'oggetto vero e proprio
+      arrayElementsHead.push({
+        obj: {
+          logo: pathLogo
+        },
+        alias: 'testata'
+      });
+    } else {
+      var arrayElementsHead = [];
+    }
+
+    try {
+      // Lancio la funzione che popola il template:
+      var idFile = popolaAdvancedTemplate(
+        templateId,
+        arrayElementsHead,
+        arrayElementsLines,
+        folderPDF,
+        templateName + '_' + idRec
+      );
+      log.debug("File ID...", idFile);
+    } catch (e) {
+      log.error({
+        title: 'Errore nella creazione del file: ' + e.title,
+        details: e.message
+      });
+    }
+    return idFile;
+
+  } // ------------------------------------- END FUNCTION ------------------------------------ //
+
+
   return {
     creaXML: creaXML,
     generatePdfFileFromRawXml: generatePdfFileFromRawXml,
@@ -402,7 +562,8 @@ define(["N/log", "N/search", "N/record", "N/render", "N/file"], function (log, s
     popolaAdvancedTemplate: popolaAdvancedTemplate,
     creaPdfAdvancedTemplateDaRecord: creaPdfAdvancedTemplateDaRecord,
     generateFolderFromPath: generateFolderFromPath,
-    findFile: findFile
+    findFile: findFile,
+    creaEtichette:creaEtichette
   };
 });
 

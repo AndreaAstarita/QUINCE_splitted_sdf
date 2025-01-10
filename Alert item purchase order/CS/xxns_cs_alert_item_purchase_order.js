@@ -194,7 +194,7 @@ define(['N/currentRecord', 'N/log', 'N/record', 'N/search'],
                     log.debug("classification", classification);
                 }
 
-                if (searchResultCount === 0 && classification === '2') {
+                if (searchResultCount === 0 && classification === '3') {
                     alert('L\'articolo inserito non è associato al fornitore inserito nell\'ordine');
                 }
             }

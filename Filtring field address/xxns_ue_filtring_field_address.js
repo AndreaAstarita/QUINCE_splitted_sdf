@@ -2,11 +2,10 @@
  * @NApiVersion 2.x
  * @NScriptType UserEventScript
  */
-define(['N/ui/serverWidget', 'N/search'], function(serverWidget, search) {
+define(['N/ui/serverWidget', 'N/search', 'N/record'], function (serverWidget, search, record) {
     function beforeLoad(context) {
         var form = context.form;
 
-        // Aggiungi il campo di selezione sotto la subtab "address"
         var campocustom = form.addField({
             id: 'custpage_indirizzo_spedizione',
             type: serverWidget.FieldType.SELECT,
@@ -14,9 +13,6 @@ define(['N/ui/serverWidget', 'N/search'], function(serverWidget, search) {
             container: 'address' // Specifica la subtab "address"
         });
 
-        campocustom.defaultValue = null;
-
-        // Ottieni il valore del campo custbodyxxns_vendorsship
         var vendorId = context.newRecord.getValue('custbodyxxns_vendorsship');
 
         if (vendorId) {
@@ -25,30 +21,71 @@ define(['N/ui/serverWidget', 'N/search'], function(serverWidget, search) {
                 id: 'customsearch1502'
             });
 
-            // Aggiungi un filtro per il vendor
             ricercaSalvata.filters.push(search.createFilter({
                 name: 'internalid',
                 operator: search.Operator.ANYOF,
                 values: vendorId
             }));
 
-            // Esegui la ricerca e ottieni i risultati
             var risultatiRicerca = ricercaSalvata.run().getRange({
                 start: 0,
                 end: 1000
             });
 
-            // Popola il campo di selezione con i risultati della ricerca
-            risultatiRicerca.forEach(function(risultato) {
+            var indirizziAggiunti = {};
+
+            risultatiRicerca.forEach(function (risultato) {
+                var indirizzoId = risultato.getValue({ name: "internalid", join: "Address" });
+                var addressLabel = risultato.getValue('addresslabel');
+                log.debug("addressLabel", addressLabel);
                 campocustom.addSelectOption({
-                    value: risultato.getValue('internalid'),
-                    text: risultato.getValue('addresslabel')
+                    value: indirizzoId,
+                    text: addressLabel
                 });
             });
         }
     }
 
+    function afterSubmit(context) {
+        var newRecord = context.newRecord;
+        var indirizzoSpedizione = newRecord.getValue('custpage_indirizzo_spedizione');
+        log.debug("indirizzoSpedizione", indirizzoSpedizione);
+
+        if (indirizzoSpedizione) {
+            // Carica la ricerca salvata
+            var ricercaSalvata = search.load({
+                id: 'customsearch1502'
+            });
+
+            ricercaSalvata.filters.push(search.createFilter({
+                name: 'internalid',
+                join: 'Address',
+                operator: search.Operator.ANYOF,
+                values: indirizzoSpedizione
+            }));
+
+            var risultatiRicerca = ricercaSalvata.run().getRange({
+                start: 0,
+                end: 1
+            });
+
+            if (risultatiRicerca.length > 0) {
+                var addressLabel = risultatiRicerca[0].getValue('addresslabel');
+                log.debug("addressLabel", addressLabel);
+
+                record.submitFields({
+                    type: newRecord.type,
+                    id: newRecord.id,
+                    values: {
+                        custbody8: addressLabel
+                    }
+                });
+            }
+        }
+    }
+
     return {
-        beforeLoad: beforeLoad
+        beforeLoad: beforeLoad,
+        afterSubmit: afterSubmit
     };
 });

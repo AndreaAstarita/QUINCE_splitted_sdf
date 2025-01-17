@@ -77,7 +77,7 @@ define(['N/ui/serverWidget', 'N/search', 'N/record'], function (serverWidget, se
                     type: newRecord.type,
                     id: newRecord.id,
                     values: {
-                        custbody8: addressLabel
+                        custbody8: addressLabel //
                     }
                 });
             }

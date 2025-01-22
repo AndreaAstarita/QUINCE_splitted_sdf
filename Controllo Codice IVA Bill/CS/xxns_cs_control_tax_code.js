@@ -14,10 +14,14 @@ define(['N/record', 'N/ui/message'], function (record, message) {
                 line: i
             });
 
-            if (taxCode == '1') {
+            var numbering_flow = currentRecord.getValue({
+                name: "custbody_nexil_numb_flowref"
+            });
+
+            if (taxCode == '242' && (numbering_flow != '' || numbering_flow != 10)) { // cambiare con id proforma
                 message.create({
                     title: 'Errore',
-                    message: 'Per favore, cambia il codice IVA prima di salvare.',
+                    message: 'Per favore, cambia il codice IVA UNDEF sulle linee prima di salvare.',
                     type: message.Type.ERROR
                 }).show();
 

@@ -2,7 +2,7 @@
  * @NApiVersion 2.1
  * @NScriptType Suitelet
  */
-define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log) {
+define(['N/file', 'N/render', 'N/xml', 'N/log'], function (file, render, xml, log) {
     function onRequest(context) {
         try {
             if (context.request.method !== 'GET') {
@@ -39,6 +39,7 @@ define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log)
             var xmlContent;
             try {
                 xmlContent = xmlFile.getContents();
+                // log.debug('XML Content', xmlContent);
             } catch (contentError) {
                 throw new Error('Failed to get file contents: ' + contentError.message);
             }
@@ -50,8 +51,22 @@ define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log)
                 var xmlDoc = xml.Parser.fromString({
                     text: xmlContent
                 });
-                log.debug('XML Parsed Successfully');
+                log.debug('XML Parsed Successfully', xmlDoc);
+                // Extract body content
+                var bodyNode = xmlDoc.getElementsByTagName({
+                    tagName: 'body'
+                })[0];
+                log.debug('XML Body', bodyNode);
+                var bodyContent = bodyNode.textContent;
+                if(bodyContent === "\n\t\t\n\t") {
+                    throw {
+                        name: 'NO_LABELS',
+                        message: 'Non sono state richieste etichette.'
+                    };                }
             } catch (parseError) {
+                if (parseError.name === 'NO_LABELS') {
+                    throw parseError;
+                }
                 throw new Error('Invalid XML content: ' + parseError.message);
             }
 
@@ -64,7 +79,7 @@ define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log)
                 log.debug('PDF Generated Successfully');
             } catch (pdfError) {
                 log.error('PDF Generation Error', pdfError);
-                throw new Error('Non sono state richieste etichette.');
+                throw new Error('PDF Generation Error', pdfError.message);
             }
 
             // Step 7: Send response
@@ -83,19 +98,19 @@ define(['N/file', 'N/render', 'N/xml','N/log'], function(file, render, xml, log)
                 title: 'Error in Suitelet',
                 details: e.message
             });
-            
+
             // Send error response
             context.response.setHeader({
                 name: 'Content-Type',
                 value: 'text/plain'
             });
-            
+
             context.response.write({
                 output: e.message
             });
         }
     }
-    
+
     return {
         onRequest: onRequest
     };

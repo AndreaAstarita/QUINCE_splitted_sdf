@@ -62,14 +62,14 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
         if (isNewRecord && !finalApprover) {
             // In creazione, se il campo final approver è vuoto
-            alert('Si prega di selezionare un Final Approver prima di salvare.');
-            // message.create({
-            //     title: 'Errore',
-            //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
-            //     type: message.Type.WARNING
-            // }).show();
+            // alert('Si prega di selezionare un Final Approver prima di salvare.');
+            message.create({
+                title: 'Errore',
+                message: 'Si prega di selezionare un Final Approver prima di salvare.',
+                type: message.Type.ERROR
+            }).show();
 
-            // return false; // Blocca il salvataggio
+            return false; // Blocca il salvataggio
         }
 
         if (!isNewRecord && !finalApprover) {
@@ -98,26 +98,26 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
                 // Se lo status della linea approver è significativo
                 if (!approverLineStatus && !finalApprover) {
-                    alert('Si prega di selezionare un Final Approver prima di salvare.');
-                    // message.create({
-                    //     title: 'Errore',
-                    //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
-                    //     type: message.Type.WARNING
-                    // }).show();
+                    // alert('Si prega di selezionare un Final Approver prima di salvare.');
+                    message.create({
+                        title: 'Errore',
+                        message: 'Si prega di selezionare un Final Approver prima di salvare.',
+                        type: message.Type.ERROR
+                    }).show();
 
-                    // return false; // Blocca il salvataggio
+                    return false; // Blocca il salvataggio
                 }
             }
             else if (searchResult.length == 0 && !finalApprover) {
-                alert('Si prega di selezionare un Final Approver prima di salvare.');
-                // message.create({
-                //     title: 'Errore',
-                //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
-                //     type: message.Type.WARNING
-                // }).show();
+                // alert('Si prega di selezionare un Final Approver prima di salvare.');
+                message.create({
+                    title: 'Errore',
+                    message: 'Si prega di selezionare un Final Approver prima di salvare.',
+                    type: message.Type.ERROR
+                }).show();
         } 
 
-            // return false; // Blocca il salvataggio
+            return false; // Blocca il salvataggio
         }
 
         return true; // Permette il salvataggio

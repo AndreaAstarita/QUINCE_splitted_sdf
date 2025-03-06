@@ -20,13 +20,14 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
             });
 
             if (expenseTaxCode == '242' && (numbering_flow != '' || numbering_flow != 10)) {
-                message.create({
-                    title: 'Errore',
-                    message: 'Per favore, cambia il codice IVA UNDEF sulle linee di spesa prima di salvare.',
-                    type: message.Type.ERROR
-                }).show();
+                // message.create({
+                //     title: 'Errore',
+                //     message: 'Per favore, cambia il codice IVA UNDEF sulle linee di spesa prima di salvare.',
+                //     type: message.Type.WARNING
+                // }).show();
+                alert('Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.');
 
-                return false; // Blocca il salvataggio
+                // return false; // Blocca il salvataggio
             }
         }
 
@@ -40,13 +41,14 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
             });
 
             if (itemTaxCode == '242' && (numbering_flow != '' || numbering_flow != 10)) {
-                message.create({
-                    title: 'Errore',
-                    message: 'Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.',
-                    type: message.Type.ERROR
-                }).show();
+                // message.create({
+                //     title: 'Errore',
+                //     message: 'Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.',
+                //     type: message.Type.WARNING
+                // }).show();
+                alert('Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.');
 
-                return false; // Blocca il salvataggio
+                // return false; // Blocca il salvataggio
             }
         }
 
@@ -60,13 +62,14 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
         if (isNewRecord && !finalApprover) {
             // In creazione, se il campo final approver è vuoto
-            message.create({
-                title: 'Errore',
-                message: 'Si prega di selezionare un Final Approver prima di salvare.',
-                type: message.Type.ERROR
-            }).show();
+            alert('Si prega di selezionare un Final Approver prima di salvare.');
+            // message.create({
+            //     title: 'Errore',
+            //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
+            //     type: message.Type.WARNING
+            // }).show();
 
-            return false; // Blocca il salvataggio
+            // return false; // Blocca il salvataggio
         }
 
         if (!isNewRecord && !finalApprover) {
@@ -82,7 +85,7 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
             });
 
             var searchResult = approverSearch.run().getRange({ start: 0, end: 1 });
-
+            // log.debug("searchResult.length",searchResult.length)
             if (searchResult && searchResult.length > 0) {
                 var approverLineStatus = searchResult[0].getValue({
                     name: 'custrecord_nsts_gaw_approverlinestatus'
@@ -95,15 +98,26 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
                 // Se lo status della linea approver è significativo
                 if (!approverLineStatus && !finalApprover) {
-                    message.create({
-                        title: 'Errore',
-                        message: 'Si prega di selezionare un Final Approver prima di salvare.',
-                        type: message.Type.ERROR
-                    }).show();
+                    alert('Si prega di selezionare un Final Approver prima di salvare.');
+                    // message.create({
+                    //     title: 'Errore',
+                    //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
+                    //     type: message.Type.WARNING
+                    // }).show();
 
-                    return false; // Blocca il salvataggio
+                    // return false; // Blocca il salvataggio
                 }
             }
+            else if (searchResult.length == 0 && !finalApprover) {
+                alert('Si prega di selezionare un Final Approver prima di salvare.');
+                // message.create({
+                //     title: 'Errore',
+                //     message: 'Si prega di selezionare un Final Approver prima di salvare.',
+                //     type: message.Type.WARNING
+                // }).show();
+        } 
+
+            // return false; // Blocca il salvataggio
         }
 
         return true; // Permette il salvataggio

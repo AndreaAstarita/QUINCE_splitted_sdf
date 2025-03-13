@@ -5,6 +5,11 @@
 define(['N/record', 'N/search', 'N/format', 'N/log'], function (record, search, format, log) {
 
     function beforeSubmit(context) {
+        // Verifica che il record sia un Item Receipt
+        if (context.newRecord.type !== 'itemreceipt') {
+            return; // Esci dalla funzione se non è un Item Receipt
+        }
+        
         var newRecord = context.newRecord;
         var lineCount = newRecord.getLineCount({ sublistId: 'item' });
 

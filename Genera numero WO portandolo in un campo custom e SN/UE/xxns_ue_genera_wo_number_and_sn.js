@@ -34,7 +34,7 @@ define(['N/record', 'N/log', 'N/search'], function (record, log, search) {
             if (searchResults && searchResults.length > 0) {
                 for (var i = 0; i < searchResults.length; i++) {
                     var serialNumber = searchResults[i].getValue('custrecord_xxns_sn_numero_seriale');
-                    
+
                     // Estrai solo la parte del numero escludendo la categoria
                     var parts = serialNumber.split('-');
                     if (parts.length > 0) {
@@ -214,11 +214,17 @@ define(['N/record', 'N/log', 'N/search'], function (record, log, search) {
                                         fieldId: 'custrecord_xxns_sn_sequenza',
                                         value: sequenzaValue
                                     });
-
+                                    var serialNumberFormatted
                                     // Formatta il numero seriale come richiesto: categoria + numero a 3 cifre + anno corrente
-                                    var serialNumberFormatted = sequenzaText +
-                                        String(nextSerialNumber + i).padStart(3, '0') +
-                                        "-" + workOrderYear;
+                                    if (sequenzaValue == 1) {
+                                        serialNumberFormatted =
+                                            String(nextSerialNumber + i).padStart(3, '0') +
+                                            "-" + workOrderYear;
+                                    } else {
+                                        serialNumberFormatted = sequenzaText +
+                                            String(nextSerialNumber + i).padStart(3, '0') +
+                                            "-" + workOrderYear;
+                                    }
 
                                     serialNumberRecord.setValue({
                                         fieldId: 'custrecord_xxns_sn_numero_seriale',

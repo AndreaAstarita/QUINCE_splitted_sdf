@@ -27,22 +27,33 @@ define(['N/record', 'N/log', 'N/search'], function (record, log, search) {
                 ]
             });
 
-            var searchResults = serialNumberSearch.run().getRange({ start: 0, end: 1000 }); // Ottieni tutti i risultati
+            var searchResults = serialNumberSearch.run().getRange({ start: 0, end: 1000 });
 
             // Trova il massimo numero seriale per la sequenza, indipendentemente dall'anno
             var maxSerialNumberPart = 0;
             if (searchResults && searchResults.length > 0) {
                 for (var i = 0; i < searchResults.length; i++) {
                     var serialNumber = searchResults[i].getValue('custrecord_xxns_sn_numero_seriale');
+                    var numericPart;
 
-                    // Estrai solo la parte del numero escludendo la categoria
-                    var parts = serialNumber.split('-');
-                    if (parts.length > 0) {
-                        // Ottieni solo le ultime 3 cifre dopo la categoria
-                        var numericPart = parseInt(parts[0].substring(1), 10);
-                        if (!isNaN(numericPart) && numericPart > maxSerialNumberPart) {
-                            maxSerialNumberPart = numericPart;
+                    // Estrai diversamente in base alla sequenza
+                    if (sequenza == 1) {
+                        // Per sequenza 1, il formato è "XXX-YYYY"
+                        var parts = serialNumber.split('-');
+                        if (parts.length > 0) {
+                            numericPart = parseInt(parts[0], 10);
                         }
+                    } else {
+                        // Per altre sequenze, il formato è "CXXX-YYYY"
+                        var parts = serialNumber.split('-');
+                        if (parts.length > 0) {
+                            // Togli il primo carattere (categoria) e prendi solo il numero
+                            numericPart = parseInt(parts[0].substring(1), 10);
+                        }
+                    }
+
+                    if (!isNaN(numericPart) && numericPart > maxSerialNumberPart) {
+                        maxSerialNumberPart = numericPart;
                     }
                 }
                 return maxSerialNumberPart + 1;

@@ -242,6 +242,11 @@ define(['N/record', 'N/log', 'N/search'], function (record, log, search) {
                                         value: serialNumberFormatted
                                     });
 
+                                    serialNumberRecord.setValue({
+                                        fieldId: 'name',
+                                        value: serialNumberFormatted
+                                    });
+
                                     var recordId = serialNumberRecord.save();
 
                                     log.debug({

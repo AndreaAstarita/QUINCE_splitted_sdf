@@ -132,10 +132,11 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
                                 line: i
                             });
 
+                            // Modifica qui: usa un join con nuova riga per separare i numeri seriali
                             purchaseOrder.setCurrentSublistValue({
                                 sublistId: 'item',
                                 fieldId: 'custcol_xxns_lotnumberline',
-                                value: serialNumbers.join(',')
+                                value: serialNumbers.join('\n')
                             });
 
                             purchaseOrder.commitLine({
@@ -146,7 +147,7 @@ define(['N/record', 'N/search', 'N/log'], function (record, search, log) {
 
                             log.debug({
                                 title: 'Numeri seriali caricati',
-                                details: 'WO ID: ' + woId + ', Numeri seriali: ' + serialNumbers.join(',') + ', Linea PO: ' + i
+                                details: 'WO ID: ' + woId + ', Numeri seriali: ' + serialNumbers.join('\n') + ', Linea PO: ' + i
                             });
                         }
                     }

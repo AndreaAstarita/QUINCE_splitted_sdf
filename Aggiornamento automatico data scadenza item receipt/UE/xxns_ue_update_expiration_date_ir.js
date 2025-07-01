@@ -2,16 +2,15 @@
  * @NApiVersion 2.x
  * @NScriptType UserEventScript
  */
-define(["N/record", "N/log"], function (record, log) {
+define(["N/record", "N/log", "N/search"], function (record, log, search) {
   function beforeSubmit(context) {
     log.debug("context.type", context.type);
-    // Verifica che il record sia un Item Receipt e che sia in fase di creazione
+
     if (
       context.newRecord.type !== "itemreceipt" ||
       context.type !== context.UserEventType.CREATE
-      //   context.type !== context.UserEventType.EDIT
     ) {
-      return; // Esci dalla funzione se non è un Item Receipt o non è in fase di creazione
+      return;
     }
 
     var newRecord = context.newRecord;
@@ -27,7 +26,6 @@ define(["N/record", "N/log"], function (record, log) {
         line: i,
       });
 
-      // Carica il record dell'articolo per ottenere i giorni di scadenza
       var itemRecord = record.load({
         type: record.Type.INVENTORY_ITEM,
         id: item,
@@ -38,7 +36,6 @@ define(["N/record", "N/log"], function (record, log) {
       });
 
       if (expirationDays) {
-        // Calcola la data di scadenza
         var expirationDate = new Date(tranDate);
         expirationDate.setDate(
           expirationDate.getDate() + parseInt(expirationDays)
@@ -50,26 +47,58 @@ define(["N/record", "N/log"], function (record, log) {
           expirationDate
         );
 
-        // Accede all'inventory detail della linea
         var inventoryDetail = newRecord.getSublistSubrecord({
           sublistId: "item",
           fieldId: "inventorydetail",
           line: i,
         });
 
+        log.debug("inventoryDetail",inventoryDetail)
+
         if (inventoryDetail) {
           var detailLineCount = inventoryDetail.getLineCount({
             sublistId: "inventoryassignment",
           });
 
-          // Imposta la data di scadenza per ogni linea dell'inventory detail
           for (var j = 0; j < detailLineCount; j++) {
-            inventoryDetail.setSublistValue({
+            var lotNumber = inventoryDetail.getSublistValue({
               sublistId: "inventoryassignment",
-              fieldId: "expirationdate",
+              fieldId: "receiptinventorynumber",
               line: j,
-              value: expirationDate,
             });
+
+            log.debug("lotNumber",lotNumber)
+            log.debug("item",item)
+
+            if (lotNumber) {
+              var inventorynumberSearchObj = search.create({
+                type: "inventorynumber",
+                filters: [
+                  ["inventorynumber", "is", lotNumber],
+                  "AND",
+                  ["item", "anyof", item],
+                  "AND",
+                  ["expirationdate", "isnotempty", ""]
+                ],
+                columns: ["internalid"]
+              });
+
+              var searchResultCount = inventorynumberSearchObj.runPaged().count;
+              log.debug("searchResultCount",searchResultCount)
+
+              if (searchResultCount === 0) {
+                inventoryDetail.setSublistValue({
+                  sublistId: "inventoryassignment",
+                  fieldId: "expirationdate",
+                  line: j,
+                  value: expirationDate,
+                });
+
+                log.debug("Data di scadenza impostata per il lotto", lotNumber);
+              } else {
+                log.debug("Lotto già presente con scadenza valorizzata", lotNumber);
+              }
+            }
           }
         }
       }

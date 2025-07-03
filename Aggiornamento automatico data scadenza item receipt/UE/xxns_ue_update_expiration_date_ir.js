@@ -26,6 +26,20 @@ define(["N/record", "N/log", "N/search"], function (record, log, search) {
         line: i,
       });
 
+      // Verifica il tipo di item direttamente dalla linea dell'item receipt
+      var itemType = newRecord.getSublistValue({
+        sublistId: "item",
+        fieldId: "itemtype",
+        line: i,
+      });
+
+      log.debug("Item " + item + " - Type", itemType);
+
+      if (itemType !== "InvtPart") {
+        log.debug("Item " + item + " - Skipping: not an inventory item");
+        continue;
+      }
+
       var itemRecord = record.load({
         type: record.Type.INVENTORY_ITEM,
         id: item,
@@ -53,7 +67,7 @@ define(["N/record", "N/log", "N/search"], function (record, log, search) {
           line: i,
         });
 
-        log.debug("inventoryDetail",inventoryDetail)
+        log.debug("inventoryDetail", inventoryDetail)
 
         if (inventoryDetail) {
           var detailLineCount = inventoryDetail.getLineCount({
@@ -67,8 +81,8 @@ define(["N/record", "N/log", "N/search"], function (record, log, search) {
               line: j,
             });
 
-            log.debug("lotNumber",lotNumber)
-            log.debug("item",item)
+            log.debug("lotNumber", lotNumber)
+            log.debug("item", item)
 
             if (lotNumber) {
               var inventorynumberSearchObj = search.create({
@@ -84,7 +98,7 @@ define(["N/record", "N/log", "N/search"], function (record, log, search) {
               });
 
               var searchResultCount = inventorynumberSearchObj.runPaged().count;
-              log.debug("searchResultCount",searchResultCount)
+              log.debug("searchResultCount", searchResultCount)
 
               if (searchResultCount === 0) {
                 inventoryDetail.setSublistValue({

@@ -46,7 +46,7 @@ define(["N/record", "N/log", "N/search"], function (record, log, search) {
       });
 
       var expirationDays = itemRecord.getValue({
-        fieldId: "custitem_xxns_day_expiration_date",
+        fieldId: "custitem_xxns_shelflife",
       });
 
       if (expirationDays) {

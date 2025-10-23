@@ -8,14 +8,14 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
             var currentRecord = context.currentRecord;
 
             // Controllo del campo study in testata
-            var headerStudy = currentRecord.getValue({
-                fieldId: 'cseg_ma_study'
-            });
+            // var headerStudy = currentRecord.getValue({
+            //     fieldId: 'cseg_ma_study'
+            // });
 
-            if (!headerStudy) {
-                alert('Si prega di valorizzare il campo Study in testata prima di salvare.');
-                return false; // Blocca il salvataggio
-            }
+            // if (!headerStudy) {
+            //     alert('Si prega di valorizzare il campo Study in testata prima di salvare.');
+            //     return false; // Blocca il salvataggio
+            // }
 
             // Controllo sulla sublist expense
             var expenseLineCount = currentRecord.getLineCount({ sublistId: 'expense' });

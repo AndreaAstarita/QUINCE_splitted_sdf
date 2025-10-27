@@ -44,7 +44,7 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
                 if (expenseTaxCode == '242' && (numbering_flow != '' || numbering_flow != 10)) {
                     alert('Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.');
-                    // return false; // Commentato per non bloccare il salvataggio
+                    return false; // Commentato per non bloccare il salvataggio
                 }
             }
 
@@ -71,7 +71,7 @@ define(['N/record', 'N/ui/message', 'N/search', 'N/log'], function (record, mess
 
                 if (itemTaxCode == '242' && (numbering_flow != '' || numbering_flow != 10)) {
                     alert('Per favore, cambia il codice IVA UNDEF sulle linee degli articoli prima di salvare.');
-                    // return false; // Commentato per non bloccare il salvataggio
+                    return false; // Commentato per non bloccare il salvataggio
                 }
             }
 
